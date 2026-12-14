@@ -27,14 +27,18 @@ Dự án dùng npm Workspaces. Thư mục `frontend/` dành cho ứng dụng Rea
 
 ## 4. Cài đặt và cấu hình
 
-Môi trường dự kiến gồm Node.js 24.x, npm 11.x và PostgreSQL 15+.
+Môi trường dự kiến gồm Node.js 24.x, npm 11.x, Docker (Docker Compose) hoặc PostgreSQL 15+.
 
-Chạy hai lệnh sau tại thư mục gốc nếu chưa có các tệp `.env` tương ứng.
+1. Khởi chạy PostgreSQL cục bộ bằng Docker Compose (tạo sẵn 2 database `pks_portal` và `pks_portal_test` với múi giờ `Asia/Ho_Chi_Minh`):
 
-    cp -n backend/.env.example backend/.env
-    cp -n frontend/.env.example frontend/.env
+       docker compose up -d
 
-Trong `backend/.env`, đặt `DATABASE_URL` theo cấu hình PostgreSQL và thay `JWT_SECRET` bằng chuỗi ngẫu nhiên riêng. Trong `frontend/.env`, đặt `VITE_API_URL` trỏ đến API, mặc định là `http://localhost:5000/api`.
+2. Sao chép các tệp `.env` mẫu tại thư mục gốc nếu chưa tồn tại:
+
+       cp -n backend/.env.example backend/.env
+       cp -n frontend/.env.example frontend/.env
+
+3. Kiểm tra lại cấu hình trong `backend/.env` (`DATABASE_URL`, `DATABASE_URL_TEST`, `CORS_ORIGIN` mặc định `http://localhost:5173`) và thay `JWT_SECRET` bằng chuỗi ngẫu nhiên riêng. Trong `frontend/.env`, đặt `VITE_API_URL` trỏ đến API, mặc định là `http://localhost:5000/api`.
 
 Hai workspace đang trong giai đoạn khởi tạo. Hướng dẫn cài đặt, migration, seed và chạy ứng dụng sẽ được bổ sung sau khi kiểm tra thực tế.
 
