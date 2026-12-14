@@ -1,0 +1,224 @@
+import {
+  ArrowLeft,
+  CalendarDays,
+  CheckCircle2,
+  LayoutDashboard,
+  ShieldCheck,
+  UserRound,
+  Users,
+  XCircle,
+} from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ErrorState, LoadingSpinner } from '@/components/ui/state-views';
+import { useAuthStore } from '@/features/auth/auth.store';
+import { usePublishedCourseDetail } from '@/features/courses/courses.api';
+import { ApiClientError, localizeApiError } from '@/lib/errors';
+import { formatTuitionFee } from '@/lib/format';
+import NotFoundPage from './NotFoundPage';
+
+export default function CourseDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const isHydrating = useAuthStore((state) => state.isHydrating);
+
+  const detailQuery = usePublishedCourseDetail(id, isHydrating ? 'hydrating' : user?.id);
+
+  if (detailQuery.isLoading || isHydrating) {
+    return <LoadingSpinner label="Đang tải thông tin chi tiết khóa học..." />;
+  }
+
+  if (detailQuery.isError) {
+    if (
+      detailQuery.error instanceof ApiClientError &&
+      (detailQuery.error.status === 404 || detailQuery.error.code === 'COURSE_NOT_FOUND')
+    ) {
+      return (
+        <NotFoundPage
+          title="Không tìm thấy khóa học"
+          description="Khóa học không tồn tại hoặc đã được quản trị viên tạm ẩn khỏi danh mục công khai."
+        />
+      );
+    }
+
+    return (
+      <ErrorState
+        title="Không thể tải chi tiết khóa học"
+        message={localizeApiError(detailQuery.error)}
+        onRetry={() => {
+          void detailQuery.refetch();
+        }}
+      />
+    );
+  }
+
+  const course = detailQuery.data;
+  if (!course) {
+    return <NotFoundPage />;
+  }
+
+  const handleGuestEnrollRedirect = () => {
+    navigate(`/login?returnTo=${encodeURIComponent(`/courses/${course.id}`)}`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link to="/">
+            <ArrowLeft className="size-4" />
+            Quay lại danh sách khóa học
+          </Link>
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <article className="space-y-6 rounded-2xl border border-border bg-surface p-6 lg:col-span-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant="brand">{course.category}</Badge>
+            {course.isFull ? (
+              <Badge variant="danger">
+                <XCircle className="size-3.5" aria-hidden="true" />
+                Hết chỗ
+              </Badge>
+            ) : (
+              <Badge variant="success">
+                <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                Còn chỗ
+              </Badge>
+            )}
+            {course.isEnrolled ? (
+              <Badge variant="brand">
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                Bạn đã ghi danh
+              </Badge>
+            ) : null}
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">
+              {course.title}
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-ink-muted">
+              {course.shortDescription}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-canvas p-4 sm:grid-cols-2">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-surface text-brand-700 border border-border">
+                <UserRound className="size-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs text-ink-subtle">Giảng viên phụ trách</p>
+                <p className="text-sm font-semibold text-ink">{course.instructorName}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-surface text-brand-700 border border-border">
+                <CalendarDays className="size-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs text-ink-subtle">Cập nhật chương trình</p>
+                <p className="text-sm font-semibold text-ink tabular-nums">{course.updatedAt}</p>
+              </div>
+            </div>
+          </div>
+
+          <section aria-labelledby="syllabus-heading" className="space-y-3 border-t border-border pt-6">
+            <h2 id="syllabus-heading" className="text-lg font-semibold text-ink">
+              Nội dung &amp; mô tả chi tiết khóa học
+            </h2>
+            <p className="whitespace-pre-line text-sm leading-7 text-ink-muted">
+              {course.description}
+            </p>
+          </section>
+        </article>
+
+        <aside className="h-fit space-y-5 rounded-2xl border border-border bg-surface p-6">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
+              Học phí trọn khóa
+            </p>
+            <p className="mt-1 text-2xl font-bold text-brand-700 tabular-nums">
+              {formatTuitionFee(course.tuitionFee)}
+            </p>
+          </div>
+
+          <dl className="space-y-3 border-y border-border py-4 text-sm tabular-nums">
+            <div className="flex items-center justify-between">
+              <dt className="text-ink-muted">Sĩ số tối đa</dt>
+              <dd className="font-semibold text-ink">{course.capacity} học viên</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-ink-muted">Đã ghi danh</dt>
+              <dd className="font-semibold text-ink">{course.enrolledCount} học viên</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-ink-muted">Số chỗ còn trống</dt>
+              <dd className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                <Users className="size-4 text-ink-subtle" aria-hidden="true" />
+                {course.availableSeats} chỗ
+              </dd>
+            </div>
+          </dl>
+
+          {!user ? (
+            <div className="space-y-3">
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                onClick={handleGuestEnrollRedirect}
+              >
+                Đăng nhập để ghi danh
+              </Button>
+              <p className="text-xs leading-relaxed text-ink-subtle">
+                Bạn sẽ được chuyển về lại trang khóa học này ngay sau khi đăng nhập thành công.
+              </p>
+            </div>
+          ) : user.role === 'ADMIN' ? (
+            <div className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/70 p-4">
+              <p className="text-xs leading-relaxed text-brand-900">
+                Bạn đang xem ở chế độ <strong>Quản trị viên</strong> (chỉ xem). Quản trị viên không sử dụng chức năng ghi danh học viên.
+              </p>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin">
+                  <LayoutDashboard className="size-4" />
+                  Mở trang quản trị khóa học
+                </Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={course.isEnrolled || course.isFull}
+              >
+                {course.isEnrolled
+                  ? 'Bạn đã ghi danh khóa học này'
+                  : course.isFull
+                    ? 'Khóa học đã hết chỗ'
+                    : 'Ghi danh khóa học'}
+              </Button>
+              {course.isEnrolled ? (
+                <p className="text-xs text-ink-muted">
+                  Xem lịch sử đăng ký tại mục{' '}
+                  <Link to="/my-courses" className="font-medium text-brand-700 underline">
+                    Khóa học của tôi
+                  </Link>
+                  .
+                </p>
+              ) : null}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
