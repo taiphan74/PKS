@@ -1,5 +1,5 @@
 import { CourseStatus } from '@prisma/client';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -9,6 +9,16 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+
+function toOptionalRequiredInt(value: unknown): unknown {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === null || value === '') {
+    return value;
+  }
+  return typeof value === 'number' || typeof value === 'string' ? Number(value) : value;
+}
 
 export class UpdateCourseDto {
   @IsOptional()
@@ -46,13 +56,13 @@ export class UpdateCourseDto {
   description?: string;
 
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => toOptionalRequiredInt(value))
   @IsInt()
   @Min(0)
   tuitionFee?: number;
 
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => toOptionalRequiredInt(value))
   @IsInt()
   @Min(1)
   capacity?: number;

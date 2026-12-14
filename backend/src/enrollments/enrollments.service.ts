@@ -134,15 +134,21 @@ export class EnrollmentsService {
         };
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new DomainException(
-          'ALREADY_ENROLLED',
-          'You are already enrolled in this course',
-          HttpStatus.CONFLICT,
-        );
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          throw new DomainException(
+            'ALREADY_ENROLLED',
+            'You are already enrolled in this course',
+            HttpStatus.CONFLICT,
+          );
+        }
+        if (error.code === 'P2003') {
+          throw new DomainException(
+            'USER_NOT_FOUND',
+            'Authenticated user not found',
+            HttpStatus.NOT_FOUND,
+          );
+        }
       }
       throw error;
     }

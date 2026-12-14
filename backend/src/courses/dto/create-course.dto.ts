@@ -1,5 +1,5 @@
 import { CourseStatus } from '@prisma/client';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -9,6 +9,13 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+
+function toRequiredInt(value: unknown): unknown {
+  if (value === undefined || value === null || value === '') {
+    return value;
+  }
+  return typeof value === 'number' || typeof value === 'string' ? Number(value) : value;
+}
 
 export class CreateCourseDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -40,12 +47,12 @@ export class CreateCourseDto {
   @IsNotEmpty()
   description!: string;
 
-  @Type(() => Number)
+  @Transform(({ value }) => toRequiredInt(value))
   @IsInt()
   @Min(0)
   tuitionFee!: number;
 
-  @Type(() => Number)
+  @Transform(({ value }) => toRequiredInt(value))
   @IsInt()
   @Min(1)
   capacity!: number;

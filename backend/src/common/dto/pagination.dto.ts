@@ -1,15 +1,22 @@
-import { Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
+
+function toOptionalInt(value: unknown): unknown {
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
+  return Number(value);
+}
 
 export class PaginationQueryDto {
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => toOptionalInt(value))
   @IsInt()
   @Min(1)
   page?: number = 1;
 
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => toOptionalInt(value))
   @IsInt()
   @Min(1)
   @Max(50)

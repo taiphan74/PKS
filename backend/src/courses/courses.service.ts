@@ -26,38 +26,14 @@ export class CoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async listPublished(query: ListCoursesQueryDto): Promise<PaginatedResponse<CourseResponseDto>> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
-
-    const where: Prisma.CourseWhereInput = {
-      status: CourseStatus.PUBLISHED,
-      ...(query.category ? { category: query.category } : {}),
-      ...(query.search
-        ? {
-            title: {
-              contains: query.search,
-              mode: 'insensitive',
-            },
-          }
-        : {}),
-    };
-
-    const [courses, totalItems] = await this.prisma.$transaction([
-      this.prisma.course.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+    return this.paginateCourses(
+      this.buildCourseWhere({
+        status: CourseStatus.PUBLISHED,
+        category: query.category,
+        search: query.search,
       }),
-      this.prisma.course.count({ where }),
-    ]);
-
-    return buildPaginatedResponse(
-      courses.map(mapCourseToResponse),
-      totalItems,
-      page,
-      limit,
+      query.page ?? 1,
+      query.limit ?? 10,
     );
   }
 
@@ -111,38 +87,14 @@ export class CoursesService {
   async adminList(
     query: AdminListCoursesQueryDto,
   ): Promise<PaginatedResponse<CourseResponseDto>> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
-
-    const where: Prisma.CourseWhereInput = {
-      ...(query.status ? { status: query.status } : {}),
-      ...(query.category ? { category: query.category } : {}),
-      ...(query.search
-        ? {
-            title: {
-              contains: query.search,
-              mode: 'insensitive',
-            },
-          }
-        : {}),
-    };
-
-    const [courses, totalItems] = await this.prisma.$transaction([
-      this.prisma.course.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+    return this.paginateCourses(
+      this.buildCourseWhere({
+        status: query.status,
+        category: query.category,
+        search: query.search,
       }),
-      this.prisma.course.count({ where }),
-    ]);
-
-    return buildPaginatedResponse(
-      courses.map(mapCourseToResponse),
-      totalItems,
-      page,
-      limit,
+      query.page ?? 1,
+      query.limit ?? 10,
     );
   }
 
@@ -281,5 +233,49 @@ export class CoursesService {
       }
       throw error;
     }
+  }
+
+  private buildCourseWhere(filters: {
+    status?: CourseStatus;
+    category?: string;
+    search?: string;
+  }): Prisma.CourseWhereInput {
+    return {
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.category ? { category: filters.category } : {}),
+      ...(filters.search
+        ? {
+            title: {
+              contains: filters.search,
+              mode: 'insensitive',
+            },
+          }
+        : {}),
+    };
+  }
+
+  private async paginateCourses(
+    where: Prisma.CourseWhereInput,
+    page: number,
+    limit: number,
+  ): Promise<PaginatedResponse<CourseResponseDto>> {
+    const skip = (page - 1) * limit;
+
+    const [courses, totalItems] = await this.prisma.$transaction([
+      this.prisma.course.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.course.count({ where }),
+    ]);
+
+    return buildPaginatedResponse(
+      courses.map(mapCourseToResponse),
+      totalItems,
+      page,
+      limit,
+    );
   }
 }
