@@ -1,0 +1,20 @@
+{
+  "name": "pks-course-enrollment-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PKS Course & Enrollment Portal - Fullstack Intern Skill Test",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:fe": "npm --workspace=frontend run dev",
+    "dev:be": "npm --workspace=backend run dev",
+    "build": "npm --workspace=frontend run build && npm --workspace=backend run build",
+    "test": "npm --workspace=backend test"
+  },
+  "engines": {
+    "node": "24.x",
+    "npm": "11.x"
+  }
+}
