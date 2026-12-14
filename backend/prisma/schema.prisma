@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum CourseStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum EnrollmentStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  fullName     String       @map("full_name") @db.VarChar(120)
+  email        String       @unique @db.VarChar(255)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  role         UserRole     @default(STUDENT)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  enrollments  Enrollment[]
+
+  @@map("users")
+}
+
+model Course {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  title            String       @db.VarChar(200)
+  category         String       @db.VarChar(100)
+  instructorName   String       @map("instructor_name") @db.VarChar(120)
+  shortDescription String       @map("short_description") @db.VarChar(500)
+  description      String       @db.Text
+  tuitionFee       Int          @map("tuition_fee")
+  capacity         Int
+  enrolledCount    Int          @default(0) @map("enrolled_count")
+  status           CourseStatus @default(PUBLISHED)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  enrollments      Enrollment[]
+
+  @@index([status, category, createdAt(sort: Desc)], map: "courses_status_category_created_at_idx")
+  @@map("courses")
+}
+
+model Enrollment {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  courseId   String           @map("course_id") @db.Uuid
+  status     EnrollmentStatus @default(CONFIRMED)
+  enrolledAt DateTime         @default(now()) @map("enrolled_at") @db.Timestamptz(3)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, courseId], map: "enrollments_user_id_course_id_key")
+  @@index([userId, enrolledAt(sort: Desc)], map: "enrollments_user_id_enrolled_at_idx")
+  @@index([courseId, enrolledAt(sort: Desc)], map: "enrollments_course_id_enrolled_at_idx")
+  @@map("enrollments")
+}
