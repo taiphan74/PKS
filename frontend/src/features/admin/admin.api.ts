@@ -120,6 +120,12 @@ export function useDeleteCourse() {
         queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
       ]);
     },
+    onError: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+        queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
+      ]);
+    },
   });
 }
 
