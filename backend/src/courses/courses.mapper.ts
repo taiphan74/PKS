@@ -1,6 +1,14 @@
 import { Course, CourseStatus } from '@prisma/client';
+import { formatVietnamDate } from '../common/utils/date';
 
 export type AvailabilityStatus = 'FULL' | 'AVAILABLE';
+
+export interface LockedCourseRow {
+  id: string;
+  capacity: number;
+  enrolled_count: number;
+  status: CourseStatus;
+}
 
 export interface CourseResponseDto {
   id: string;
@@ -42,8 +50,8 @@ export function mapCourseToResponse(course: Course): CourseResponseDto {
     isFull,
     availabilityStatus: isFull ? 'FULL' : 'AVAILABLE',
     status: course.status,
-    createdAt: course.createdAt.toISOString(),
-    updatedAt: course.updatedAt.toISOString(),
+    createdAt: formatVietnamDate(course.createdAt),
+    updatedAt: formatVietnamDate(course.updatedAt),
   };
 }
 

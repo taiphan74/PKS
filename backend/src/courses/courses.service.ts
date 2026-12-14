@@ -1,12 +1,17 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { CourseStatus, EnrollmentStatus, Prisma } from '@prisma/client';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
-import { buildPaginatedResponse, PaginatedResponse } from '../common/dto/pagination.dto';
+import {
+  buildPaginatedResponse,
+  PaginatedResponse,
+  resolvePagination,
+} from '../common/dto/pagination.dto';
 import { DomainException } from '../common/exceptions/domain.exception';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CourseDetailResponseDto,
   CourseResponseDto,
+  LockedCourseRow,
   mapCourseToDetailResponse,
   mapCourseToResponse,
 } from './courses.mapper';
@@ -14,12 +19,6 @@ import { AdminListCoursesQueryDto } from './dto/admin-list-courses-query.dto';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { ListCoursesQueryDto } from './dto/list-courses-query.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
-
-interface LockedCourseRow {
-  id: string;
-  capacity: number;
-  enrolled_count: number;
-}
 
 @Injectable()
 export class CoursesService {
@@ -32,8 +31,7 @@ export class CoursesService {
         category: query.category,
         search: query.search,
       }),
-      query.page ?? 1,
-      query.limit ?? 10,
+      query,
     );
   }
 
@@ -93,8 +91,7 @@ export class CoursesService {
         category: query.category,
         search: query.search,
       }),
-      query.page ?? 1,
-      query.limit ?? 10,
+      query,
     );
   }
 
@@ -135,7 +132,7 @@ export class CoursesService {
   async adminUpdate(courseId: string, dto: UpdateCourseDto): Promise<CourseResponseDto> {
     return this.prisma.$transaction(async (tx) => {
       const lockedRows = await tx.$queryRaw<LockedCourseRow[]>`
-        SELECT id, capacity, enrolled_count
+        SELECT id, capacity, enrolled_count, status
         FROM courses
         WHERE id = ${courseId}::uuid
         FOR UPDATE
@@ -188,7 +185,7 @@ export class CoursesService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const lockedRows = await tx.$queryRaw<LockedCourseRow[]>`
-          SELECT id, capacity, enrolled_count
+          SELECT id, capacity, enrolled_count, status
           FROM courses
           WHERE id = ${courseId}::uuid
           FOR UPDATE
@@ -256,10 +253,9 @@ export class CoursesService {
 
   private async paginateCourses(
     where: Prisma.CourseWhereInput,
-    page: number,
-    limit: number,
+    query: ListCoursesQueryDto,
   ): Promise<PaginatedResponse<CourseResponseDto>> {
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = resolvePagination(query);
 
     const [courses, totalItems] = await this.prisma.$transaction([
       this.prisma.course.findMany({

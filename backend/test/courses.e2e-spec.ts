@@ -146,11 +146,20 @@ describe('Courses Public & Admin (e2e)', () => {
       },
     });
 
-    // Guest sees isEnrolled: false
+    // Guest sees isEnrolled: false and YYYY-MM-DD Vietnam dates
     const guestDetail = await request(app.getHttpServer())
       .get(`/api/courses/${published.id}`)
       .expect(200);
     expect(guestDetail.body.data.isEnrolled).toBe(false);
+    expect(guestDetail.body.data.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(guestDetail.body.data.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    // Invalid Bearer token on optional-auth detail endpoint returns 401 UNAUTHORIZED
+    const badAuthDetail = await request(app.getHttpServer())
+      .get(`/api/courses/${published.id}`)
+      .set('Authorization', 'Bearer invalid.jwt.token')
+      .expect(401);
+    expect(badAuthDetail.body.error.code).toBe('UNAUTHORIZED');
 
     // Enrolled student sees isEnrolled: true
     await prisma.enrollment.create({

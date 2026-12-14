@@ -1,4 +1,5 @@
 import { HttpStatus, INestApplication, ValidationError, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DomainException } from './common/exceptions/domain.exception';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
@@ -28,7 +29,10 @@ function formatValidationErrors(errors: ValidationError[]): Array<{ field: strin
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api');
 
-  const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  const configService = app.get(ConfigService, { strict: false });
+  const corsOrigin =
+    configService?.get<string>('CORS_ORIGIN') ?? process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+
   app.enableCors({
     origin: corsOrigin,
     credentials: true,

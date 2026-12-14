@@ -1,73 +1,29 @@
 import { CourseStatus } from '@prisma/client';
-import { Transform } from 'class-transformer';
-import {
-  IsEnum,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { ValidateIf } from 'class-validator';
+import { BaseCourseDto } from './base-course.dto';
 
-function toOptionalRequiredInt(value: unknown): unknown {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (value === null || value === '') {
-    return value;
-  }
-  return typeof value === 'number' || typeof value === 'string' ? Number(value) : value;
-}
+export class UpdateCourseDto extends BaseCourseDto {
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare title?: string;
 
-export class UpdateCourseDto {
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(200)
-  title?: string;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare category?: string;
 
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  category?: string;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare instructorName?: string;
 
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(120)
-  instructorName?: string;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare shortDescription?: string;
 
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(500)
-  shortDescription?: string;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare description?: string;
 
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  description?: string;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare tuitionFee?: number;
 
-  @IsOptional()
-  @Transform(({ value }) => toOptionalRequiredInt(value))
-  @IsInt()
-  @Min(0)
-  tuitionFee?: number;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare capacity?: number;
 
-  @IsOptional()
-  @Transform(({ value }) => toOptionalRequiredInt(value))
-  @IsInt()
-  @Min(1)
-  capacity?: number;
-
-  @IsOptional()
-  @IsEnum(CourseStatus)
-  status?: CourseStatus;
+  @ValidateIf((_obj, value) => value !== undefined)
+  declare status?: CourseStatus;
 }

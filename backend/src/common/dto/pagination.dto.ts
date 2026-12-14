@@ -1,11 +1,12 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { toIntNumber } from '../utils/transform';
 
 function toOptionalInt(value: unknown): unknown {
   if (value === undefined || value === null || value === '') {
     return undefined;
   }
-  return Number(value);
+  return toIntNumber(value);
 }
 
 export class PaginationQueryDto {
@@ -21,6 +22,22 @@ export class PaginationQueryDto {
   @Min(1)
   @Max(50)
   limit?: number = 10;
+}
+
+export interface PaginationParams {
+  page: number;
+  limit: number;
+  skip: number;
+}
+
+export function resolvePagination(query: PaginationQueryDto): PaginationParams {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 10;
+  return {
+    page,
+    limit,
+    skip: (page - 1) * limit,
+  };
 }
 
 export interface PaginationMeta {

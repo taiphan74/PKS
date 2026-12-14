@@ -4,19 +4,17 @@ import {
   buildPaginatedResponse,
   PaginatedResponse,
   PaginationQueryDto,
+  resolvePagination,
 } from '../common/dto/pagination.dto';
 import { DomainException } from '../common/exceptions/domain.exception';
 import { formatVietnamDate } from '../common/utils/date';
-import { CourseResponseDto, mapCourseToResponse } from '../courses/courses.mapper';
+import {
+  CourseResponseDto,
+  LockedCourseRow,
+  mapCourseToResponse,
+} from '../courses/courses.mapper';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
-
-interface LockedCourseForEnrollment {
-  id: string;
-  capacity: number;
-  enrolled_count: number;
-  status: CourseStatus;
-}
 
 export interface StudentEnrollmentResponseDto {
   id: string;
@@ -56,7 +54,7 @@ export class EnrollmentsService {
   ): Promise<StudentEnrollmentResponseDto> {
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const lockedRows = await tx.$queryRaw<LockedCourseForEnrollment[]>`
+        const lockedRows = await tx.$queryRaw<LockedCourseRow[]>`
           SELECT id, capacity, enrolled_count, status
           FROM courses
           WHERE id = ${dto.courseId}::uuid
@@ -158,9 +156,7 @@ export class EnrollmentsService {
     userId: string,
     query: PaginationQueryDto,
   ): Promise<PaginatedResponse<StudentEnrollmentResponseDto>> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = resolvePagination(query);
 
     const where: Prisma.EnrollmentWhereInput = {
       userId,
@@ -214,9 +210,7 @@ export class EnrollmentsService {
       );
     }
 
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = resolvePagination(query);
 
     const where: Prisma.EnrollmentWhereInput = {
       courseId,
