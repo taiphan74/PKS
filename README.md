@@ -44,7 +44,10 @@ Hai workspace đang trong giai đoạn khởi tạo. Hướng dẫn cài đặt,
 
 ## 5. Thiết kế và kiểm thử
 
-ERD, Postman Collection và ảnh kết quả kiểm thử API đang nằm trong [danh sách cần hoàn thành](./docs/README.md).
+- **Thiết kế CSDL & ERD:** Xem đặc tả chi tiết (Mermaid, Data Dictionary, ràng buộc PostgreSQL, chống Race Condition và Index) tại [docs/erd.md](./docs/erd.md) hoặc bản đồ họa trực tiếp [docs/erd.svg](./docs/erd.svg).
+- **Kiểm thử API:** Postman Collection và ảnh kết quả kiểm thử đang được theo dõi trong [danh sách cần hoàn thành](./docs/README.md).
+
+![Sơ đồ ERD](./docs/erd.svg)
 
 ## 6. Tài khoản demo
 
