@@ -9,11 +9,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSpinner } from '@/components/ui/state-views';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { usePublishedCourseDetail } from '@/features/courses/courses.api';
+import { useEnrollCourse } from '@/features/enrollments/enrollments.api';
 import { ApiClientError, localizeApiError } from '@/lib/errors';
 import { formatTuitionFee } from '@/lib/format';
 import NotFoundPage from './NotFoundPage';
@@ -25,6 +27,7 @@ export default function CourseDetailPage() {
   const isHydrating = useAuthStore((state) => state.isHydrating);
 
   const detailQuery = usePublishedCourseDetail(id, isHydrating ? 'hydrating' : user?.id);
+  const enrollMutation = useEnrollCourse();
 
   if (detailQuery.isLoading || isHydrating) {
     return <LoadingSpinner label="Đang tải thông tin chi tiết khóa học..." />;
@@ -62,6 +65,22 @@ export default function CourseDetailPage() {
   const handleGuestEnrollRedirect = () => {
     navigate(`/login?returnTo=${encodeURIComponent(`/courses/${course.id}`)}`);
   };
+
+  const handleEnroll = async () => {
+    if (enrollMutation.isPending || course.isEnrolled || course.isFull) {
+      return;
+    }
+
+    try {
+      await enrollMutation.mutateAsync(course.id);
+      toast.success('Ghi danh khóa học thành công!');
+    } catch (error) {
+      toast.error(localizeApiError(error));
+    }
+  };
+
+  const isEnrollDisabled =
+    enrollMutation.isPending || course.isEnrolled || course.isFull;
 
   return (
     <div className="space-y-6">
@@ -108,7 +127,7 @@ export default function CourseDetailPage() {
 
           <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-canvas p-4 sm:grid-cols-2">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-surface text-brand-700 border border-border">
+              <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-brand-700">
                 <UserRound className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -118,7 +137,7 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-surface text-brand-700 border border-border">
+              <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-brand-700">
                 <CalendarDays className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -128,7 +147,10 @@ export default function CourseDetailPage() {
             </div>
           </div>
 
-          <section aria-labelledby="syllabus-heading" className="space-y-3 border-t border-border pt-6">
+          <section
+            aria-labelledby="syllabus-heading"
+            className="space-y-3 border-t border-border pt-6"
+          >
             <h2 id="syllabus-heading" className="text-lg font-semibold text-ink">
               Nội dung &amp; mô tả chi tiết khóa học
             </h2>
@@ -198,13 +220,18 @@ export default function CourseDetailPage() {
                 type="button"
                 size="lg"
                 className="w-full"
-                disabled={course.isEnrolled || course.isFull}
+                disabled={isEnrollDisabled}
+                onClick={() => {
+                  void handleEnroll();
+                }}
               >
-                {course.isEnrolled
-                  ? 'Bạn đã ghi danh khóa học này'
-                  : course.isFull
-                    ? 'Khóa học đã hết chỗ'
-                    : 'Ghi danh khóa học'}
+                {enrollMutation.isPending
+                  ? 'Đang xử lý ghi danh...'
+                  : course.isEnrolled
+                    ? 'Bạn đã ghi danh khóa học này'
+                    : course.isFull
+                      ? 'Khóa học đã hết chỗ'
+                      : 'Ghi danh khóa học'}
               </Button>
               {course.isEnrolled ? (
                 <p className="text-xs text-ink-muted">
