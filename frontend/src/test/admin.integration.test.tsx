@@ -3,43 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { useAuthStore } from '@/features/auth/auth.store';
-import type { AdminCourseEnrollment, Course, User } from '@/lib/types';
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-const adminUser: User = {
-  id: '01950000-0000-7000-8000-000000000001',
-  fullName: 'Quản trị viên PKS',
-  email: 'admin@pkstech.com.vn',
-  role: 'ADMIN',
-  createdAt: '2026-12-14',
-};
-
-function makeCourse(overrides: Partial<Course> = {}): Course {
-  return {
-    id: '01950000-0000-7000-8000-000000000101',
-    title: 'Lập trình Web Fullstack NestJS & React',
-    category: 'Co-op IT',
-    instructorName: 'ThS. Nguyễn Minh Khoa',
-    shortDescription: 'Xây dựng ứng dụng web doanh nghiệp hoàn chỉnh.',
-    description: 'Chương trình thực chiến từ API đến giao diện React.',
-    tuitionFee: 4500000,
-    capacity: 25,
-    enrolledCount: 12,
-    availableSeats: 13,
-    isFull: false,
-    availabilityStatus: 'AVAILABLE',
-    status: 'PUBLISHED',
-    createdAt: '2026-12-14',
-    updatedAt: '2026-12-14',
-    ...overrides,
-  };
-}
+import type { AdminCourseEnrollment, Course } from '@/lib/types';
+import { adminUser, jsonResponse, makeCourse } from './test-utils';
 
 beforeEach(() => {
   localStorage.setItem('pks_portal_access_token', 'admin-jwt-token');
@@ -47,7 +12,7 @@ beforeEach(() => {
 });
 
 describe('Admin Course Management & Enrollment Roster', () => {
-  it('filters courses, creates a course with server VALIDATION_ERROR mapping, and validates capacity >= enrolledCount on edit', async () => {
+  it('filters courses, creates a course with server VALIDATION_ERROR mapping, fetches detail on edit, and validates capacity >= enrolledCount', async () => {
     const user = userEvent.setup();
     let courses: Course[] = [
       makeCourse(),
@@ -63,13 +28,27 @@ describe('Admin Course Management & Enrollment Roster', () => {
     ];
 
     let createAttempts = 0;
+    const fetchedDetailIds: string[] = [];
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input);
       const method = init?.method ?? 'GET';
 
       if (url.includes('/api/courses/categories')) {
-        return jsonResponse({ success: true, data: ['Co-op IT', 'Tin học MOS', 'Web & SEO', 'Mini-ERP'] });
+        return jsonResponse({
+          success: true,
+          data: ['Co-op IT', 'Tin học MOS', 'Web & SEO', 'Mini-ERP'],
+        });
+      }
+
+      const detailMatch = url.match(/\/api\/admin\/courses\/([^/?]+)$/);
+      if (detailMatch && method === 'GET') {
+        const id = detailMatch[1];
+        fetchedDetailIds.push(id);
+        return jsonResponse({
+          success: true,
+          data: courses.find((c) => c.id === id) ?? null,
+        });
       }
 
       if (url.includes('/api/admin/courses') && method === 'GET') {
@@ -154,18 +133,15 @@ describe('Admin Course Management & Enrollment Roster', () => {
     expect(await screen.findByText('Lập trình Web Fullstack NestJS & React')).toBeInTheDocument();
     expect(screen.getByText('Mini-ERP Kho Nâng Cao (Nội bộ)')).toBeInTheDocument();
 
-    // Filter by HIDDEN status
-    await user.click(screen.getByRole('button', { name: /^Đang ẩn$/i }));
+    await user.click(screen.getByRole('tab', { name: /^Đang ẩn$/i }));
     await waitFor(() => {
       expect(screen.queryByText('Lập trình Web Fullstack NestJS & React')).not.toBeInTheDocument();
     });
     expect(screen.getByText('Mini-ERP Kho Nâng Cao (Nội bộ)')).toBeInTheDocument();
 
-    // Reset filter to all
-    await user.click(screen.getByRole('button', { name: /^Tất cả$/i }));
+    await user.click(screen.getByRole('tab', { name: /^Tất cả$/i }));
     expect(await screen.findByText('Lập trình Web Fullstack NestJS & React')).toBeInTheDocument();
 
-    // Open Create Course modal
     await user.click(screen.getByRole('button', { name: /Thêm khóa học/i }));
     const dialog = await screen.findByRole('dialog');
 
@@ -187,37 +163,38 @@ describe('Admin Course Management & Enrollment Roster', () => {
     await user.clear(capacityInput);
     await user.type(capacityInput, '20');
 
-    // First submit triggers server VALIDATION_ERROR mapped to title field
     await user.click(within(dialog).getByRole('button', { name: /Lưu khóa học/i }));
     expect(
       await within(dialog).findByText('Tên khóa học đã tồn tại trong danh mục'),
     ).toBeInTheDocument();
 
-    // Second submit succeeds
     await user.click(within(dialog).getByRole('button', { name: /Lưu khóa học/i }));
     expect(await screen.findByText('Khóa học DevOps Docker')).toBeInTheDocument();
 
-    // Edit course with 12 enrolled students -> setting capacity = 10 shows validation error
-    const editButtons = screen.getAllByRole('button', { name: /Chỉnh sửa/i });
     const fullstackCardOrRow = screen
       .getAllByText('Lập trình Web Fullstack NestJS & React')[0]
       .closest('tr, article') as HTMLElement;
-    const targetEditBtn =
-      within(fullstackCardOrRow).queryByRole('button', { name: /Chỉnh sửa/i }) ?? editButtons[0];
+    const targetEditBtn = within(fullstackCardOrRow).getByRole('button', { name: /Chỉnh sửa/i });
     await user.click(targetEditBtn);
 
     const editDialog = await screen.findByRole('dialog');
+    await waitFor(() => {
+      expect(fetchedDetailIds).toContain('01950000-0000-7000-8000-000000000101');
+    });
+
     const editCapInput = within(editDialog).getByLabelText(/Sĩ số tối đa/i);
     await user.clear(editCapInput);
     await user.type(editCapInput, '10');
     await user.click(within(editDialog).getByRole('button', { name: /Cập nhật khóa học/i }));
 
     expect(
-      await within(editDialog).findByText(/Sĩ số tối đa không được thấp hơn số học viên đã ghi danh \(12\)/i),
+      await within(editDialog).findByText(
+        /Sĩ số tối đa không được thấp hơn số học viên đã ghi danh \(12\)/i,
+      ),
     ).toBeInTheDocument();
   });
 
-  it('toggles publish/hide, deletes empty course via custom ConfirmDialog (never window.confirm), and opens paginated enrollment roster', async () => {
+  it('toggles publish/hide, guides hiding when enrolledCount > 0 or 409 COURSE_HAS_ENROLLMENTS, deletes empty course via ConfirmDialog, and opens enrollment roster', async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, 'confirm');
 
@@ -237,6 +214,14 @@ describe('Admin Course Management & Enrollment Roster', () => {
         capacity: 15,
         availableSeats: 15,
         status: 'HIDDEN',
+      }),
+      makeCourse({
+        id: '01950000-0000-7000-8000-000000000109',
+        title: 'Khóa học Vừa Có Người Ghi Danh',
+        enrolledCount: 0,
+        capacity: 15,
+        availableSeats: 15,
+        status: 'PUBLISHED',
       }),
     ];
 
@@ -310,6 +295,19 @@ describe('Admin Course Management & Enrollment Roster', () => {
 
       if (url.includes('/api/admin/courses/') && method === 'DELETE') {
         const id = url.split('/api/admin/courses/')[1];
+        if (id === '01950000-0000-7000-8000-000000000109') {
+          return jsonResponse(
+            {
+              success: false,
+              error: {
+                code: 'COURSE_HAS_ENROLLMENTS',
+                message: 'Course has enrollments',
+                details: null,
+              },
+            },
+            409,
+          );
+        }
         courses = courses.filter((c) => c.id !== id);
         return jsonResponse({ success: true, data: { deleted: true, id } });
       }
@@ -322,7 +320,14 @@ describe('Admin Course Management & Enrollment Roster', () => {
 
     expect(await screen.findByText('Khóa học Nháp Chưa Có Học Viên')).toBeInTheDocument();
 
-    // Open enrollment roster for Fullstack course
+    const draftContainer = screen
+      .getAllByText('Khóa học Nháp Chưa Có Học Viên')[0]
+      .closest('tr, article') as HTMLElement;
+    await user.click(within(draftContainer).getByRole('button', { name: /^Công khai$/i }));
+    await waitFor(() => {
+      expect(within(draftContainer).getByRole('button', { name: /^Ẩn$/i })).toBeInTheDocument();
+    });
+
     const fullstackContainer = screen
       .getAllByText('Lập trình Web Fullstack NestJS & React')[0]
       .closest('tr, article') as HTMLElement;
@@ -335,12 +340,33 @@ describe('Admin Course Management & Enrollment Roster', () => {
 
     await user.click(within(rosterDialog).getByRole('button', { name: /Đóng bảng điều khiển/i }));
 
-    // Delete course with 0 enrollments uses custom ConfirmDialog (not window.confirm)
-    const draftContainer = screen
-      .getAllByText('Khóa học Nháp Chưa Có Học Viên')[0]
-      .closest('tr, article') as HTMLElement;
-    await user.click(within(draftContainer).getByRole('button', { name: /Xóa/i }));
+    await user.click(within(fullstackContainer).getByRole('button', { name: /Xóa/i }));
+    const guideDialog = await screen.findByRole('alertdialog');
+    expect(
+      within(guideDialog).getByText(/Không thể xóa khóa học đã có học viên/i),
+    ).toBeInTheDocument();
+    await user.click(within(guideDialog).getByRole('button', { name: /Chuyển sang trạng thái Ẩn/i }));
 
+    await waitFor(() => {
+      expect(within(fullstackContainer).getByText(/Đang ẩn/i)).toBeInTheDocument();
+    });
+
+    const raceCourseContainer = screen
+      .getAllByText('Khóa học Vừa Có Người Ghi Danh')[0]
+      .closest('tr, article') as HTMLElement;
+    await user.click(within(raceCourseContainer).getByRole('button', { name: /Xóa/i }));
+    const raceDialog = await screen.findByRole('alertdialog');
+    await user.click(within(raceDialog).getByRole('button', { name: /Xóa vĩnh viễn/i }));
+
+    const hideBtnAfterConflict = await within(raceDialog).findByRole('button', {
+      name: /Chuyển sang trạng thái Ẩn/i,
+    });
+    await user.click(hideBtnAfterConflict);
+    await waitFor(() => {
+      expect(within(raceCourseContainer).getByText(/Đang ẩn/i)).toBeInTheDocument();
+    });
+
+    await user.click(within(draftContainer).getByRole('button', { name: /Xóa/i }));
     const alertDialog = await screen.findByRole('alertdialog');
     expect(within(alertDialog).getByText(/Xác nhận xóa khóa học/i)).toBeInTheDocument();
     await user.click(within(alertDialog).getByRole('button', { name: /Xóa vĩnh viễn/i }));
@@ -350,4 +376,57 @@ describe('Admin Course Management & Enrollment Roster', () => {
     });
     expect(confirmSpy).not.toHaveBeenCalled();
   });
+});
+
+it('blocks editing stale list data until course detail loads successfully', async () => {
+  const user = userEvent.setup();
+  const course = makeCourse();
+  let failed = true;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const path = new URL(String(input)).pathname;
+    if (path.endsWith('/categories')) return jsonResponse({ success: true, data: [] });
+    if (path.endsWith(course.id)) {
+      if (failed) return jsonResponse({ success: false }, 500);
+      return jsonResponse({ success: true, data: { ...course, title: 'Tên mới trên máy chủ' } });
+    }
+    return jsonResponse({ success: true, data: [course], meta: { page: 1, totalPages: 1 } });
+  });
+  window.history.pushState({}, '', '/admin');
+  render(<App />);
+  await user.click(await screen.findByRole('button', { name: 'Chỉnh sửa' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(await dialog.findByRole('alert')).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: 'Cập nhật khóa học' })).toBeNull();
+  failed = false;
+  await user.click(dialog.getByRole('button', { name: 'Thử lại' }));
+  expect(await dialog.findByDisplayValue('Tên mới trên máy chủ')).toBeInTheDocument();
+});
+
+it('returns to page one after deleting the only course on page two', async () => {
+  const user = userEvent.setup();
+  let deleted = false;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith('/categories')) return jsonResponse({ success: true, data: [] });
+    if (init?.method === 'DELETE') {
+      deleted = true;
+      return jsonResponse({ success: true, data: { deleted } });
+    }
+    const page = Number(url.searchParams.get('page'));
+    const data = page === 1 ? [makeCourse()] : deleted ? [] :
+      [makeCourse({ id: 'last', title: 'Khóa cuối trang hai', enrolledCount: 0 })];
+    return jsonResponse({
+      success: true, data,
+      meta: { page, limit: 10, totalItems: deleted ? 10 : 11, totalPages: deleted ? 1 : 2,
+        hasNextPage: !deleted && page === 1, hasPrevPage: page > 1 },
+    });
+  });
+  window.history.pushState({}, '', '/admin');
+  render(<App />);
+  await user.click(await screen.findByRole('button', { name: 'Trang sau' }));
+  await screen.findByText('Khóa cuối trang hai');
+  await user.click(screen.getByRole('button', { name: 'Xóa' }));
+  await user.click(await screen.findByRole('button', { name: 'Xóa vĩnh viễn' }));
+  expect(await screen.findByText(makeCourse().title)).toBeInTheDocument();
+  expect(deleted).toBe(true);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, CheckCircle2, Mail, Users, XCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CalendarDays, Mail, Users } from 'lucide-react';
+import { EnrollmentStatusBadge } from '@/components/ui/course-badges';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import {
   Sheet,
@@ -63,7 +63,7 @@ export function CourseRosterDrawer({
             <EmptyState
               icon={<Users className="size-5" />}
               title="Chưa có học viên ghi danh"
-              description="Khóa học này hiện chưa ghi nhận lượt đăng ký nào từ học viên."
+              description="Khóa học này hiện chưa ghi nhận lượt ghi danh nào từ học viên."
             />
           ) : (
             <>
@@ -71,7 +71,7 @@ export function CourseRosterDrawer({
                 {rosterQuery.data.data.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-border bg-canvas p-4 space-y-2"
+                    className="space-y-2 rounded-xl border border-border bg-canvas p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -83,17 +83,7 @@ export function CourseRosterDrawer({
                           <span>{item.student.email}</span>
                         </p>
                       </div>
-                      {item.status === 'CONFIRMED' ? (
-                        <Badge variant="success">
-                          <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                          Đã xác nhận
-                        </Badge>
-                      ) : (
-                        <Badge variant="danger">
-                          <XCircle className="size-3.5" aria-hidden="true" />
-                          Đã hủy
-                        </Badge>
-                      )}
+                      <EnrollmentStatusBadge status={item.status} />
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-ink-muted">

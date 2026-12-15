@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { coursesKeys } from '@/features/courses/courses.api';
 import { apiRequest } from '@/lib/api';
 import type {
@@ -31,14 +31,22 @@ export interface UpsertCoursePayload {
 export const adminKeys = {
   all: ['admin'] as const,
   courses: (filters: AdminCoursesFilters) => ['admin', 'courses', filters] as const,
+  detail: (id: string) => ['admin', 'courses', 'detail', id] as const,
   enrollments: (courseId: string, page: number, limit: number) =>
     ['admin', 'courses', courseId, 'enrollments', page, limit] as const,
 };
 
+function invalidateCourseQueries(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+    queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
+  ]);
+}
+
 export function useAdminCourses(filters: AdminCoursesFilters) {
   return useQuery({
     queryKey: adminKeys.courses(filters),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<PaginatedEnvelope<Course>>('/admin/courses', {
         query: {
           search: filters.search,
@@ -48,7 +56,26 @@ export function useAdminCourses(filters: AdminCoursesFilters) {
           limit: filters.limit ?? 10,
         },
         auth: true,
+        signal,
       }),
+  });
+}
+
+export function useAdminCourseDetail(courseId: string | null) {
+  return useQuery({
+    queryKey: adminKeys.detail(courseId ?? ''),
+    staleTime: 0,
+    enabled: Boolean(courseId),
+    queryFn: async ({ signal }) => {
+      const res = await apiRequest<SuccessEnvelope<Course>>(`/admin/courses/${courseId}`, {
+        auth: true,
+        signal,
+      });
+      if (!res?.data || res.data.id !== courseId) {
+        throw new Error('Thông tin khóa học trả về không hợp lệ.');
+      }
+      return res.data;
+    },
   });
 }
 
@@ -64,12 +91,7 @@ export function useCreateCourse() {
       });
       return res.data;
     },
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminKeys.all }),
-        queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
-      ]);
-    },
+    onSuccess: () => invalidateCourseQueries(queryClient),
   });
 }
 
@@ -91,12 +113,7 @@ export function useUpdateCourse() {
       });
       return res.data;
     },
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminKeys.all }),
-        queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
-      ]);
-    },
+    onSuccess: () => invalidateCourseQueries(queryClient),
   });
 }
 
@@ -114,18 +131,7 @@ export function useDeleteCourse() {
       );
       return res.data;
     },
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminKeys.all }),
-        queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
-      ]);
-    },
-    onError: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminKeys.all }),
-        queryClient.invalidateQueries({ queryKey: coursesKeys.all }),
-      ]);
-    },
+    onSettled: () => invalidateCourseQueries(queryClient),
   });
 }
 
@@ -137,12 +143,13 @@ export function useAdminCourseEnrollments(
   return useQuery({
     queryKey: adminKeys.enrollments(courseId ?? '', page, limit),
     enabled: Boolean(courseId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<PaginatedEnvelope<AdminCourseEnrollment>>(
         `/admin/courses/${courseId}/enrollments`,
         {
           query: { page, limit },
           auth: true,
+          signal,
         },
       ),
   });
