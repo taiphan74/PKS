@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BookOpen, GraduationCap, LayoutDashboard, LogOut, Menu, UserCheck } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -21,6 +21,17 @@ export function Navbar() {
   const clearSession = useAuthStore((state) => state.clearSession);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navItems = useMemo(() => {
+    const items = [{ to: '/', end: true, icon: BookOpen, label: 'Khóa học' }];
+    if (user?.role === 'STUDENT') {
+      items.push({ to: '/my-courses', end: false, icon: UserCheck, label: 'Khóa học của tôi' });
+    }
+    if (user?.role === 'ADMIN') {
+      items.push({ to: '/admin', end: false, icon: LayoutDashboard, label: 'Quản trị khóa học' });
+    }
+    return items;
+  }, [user?.role]);
+
   const handleLogout = () => {
     clearSession();
     setMobileOpen(false);
@@ -35,6 +46,14 @@ export function Navbar() {
         ? 'bg-brand-50 text-brand-700'
         : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
     );
+
+  const renderNavLinks = (onNavigate?: () => void) =>
+    navItems.map(({ to, end, icon: Icon, label }) => (
+      <NavLink key={to} to={to} end={end} className={navLinkClass} onClick={onNavigate}>
+        <Icon className="size-4" />
+        {label}
+      </NavLink>
+    ));
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xs">
@@ -53,22 +72,7 @@ export function Navbar() {
           </Link>
 
           <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
-            <NavLink to="/" end className={navLinkClass}>
-              <BookOpen className="size-4" />
-              Khóa học
-            </NavLink>
-            {user?.role === 'STUDENT' ? (
-              <NavLink to="/my-courses" className={navLinkClass}>
-                <UserCheck className="size-4" />
-                Khóa học của tôi
-              </NavLink>
-            ) : null}
-            {user?.role === 'ADMIN' ? (
-              <NavLink to="/admin" className={navLinkClass}>
-                <LayoutDashboard className="size-4" />
-                Quản trị khóa học
-              </NavLink>
-            ) : null}
+            {renderNavLinks()}
           </nav>
         </div>
 
@@ -119,35 +123,7 @@ export function Navbar() {
               </SheetHeader>
 
               <div className="mt-6 flex flex-col gap-2">
-                <NavLink
-                  to="/"
-                  end
-                  className={navLinkClass}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <BookOpen className="size-4" />
-                  Khóa học
-                </NavLink>
-                {user?.role === 'STUDENT' ? (
-                  <NavLink
-                    to="/my-courses"
-                    className={navLinkClass}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <UserCheck className="size-4" />
-                    Khóa học của tôi
-                  </NavLink>
-                ) : null}
-                {user?.role === 'ADMIN' ? (
-                  <NavLink
-                    to="/admin"
-                    className={navLinkClass}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <LayoutDashboard className="size-4" />
-                    Quản trị khóa học
-                  </NavLink>
-                ) : null}
+                {renderNavLinks(() => setMobileOpen(false))}
               </div>
 
               <div className="mt-auto border-t border-border pt-4">

@@ -1,22 +1,25 @@
 import {
   ArrowLeft,
   CalendarDays,
-  CheckCircle2,
   LayoutDashboard,
   ShieldCheck,
   UserRound,
   Users,
-  XCircle,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CourseAvailabilityBadge } from '@/components/ui/course-badges';
 import { ErrorState, LoadingSpinner } from '@/components/ui/state-views';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { usePublishedCourseDetail } from '@/features/courses/courses.api';
 import { useEnrollCourse } from '@/features/enrollments/enrollments.api';
-import { ApiClientError, localizeApiError } from '@/lib/errors';
+import {
+  ApiClientError,
+  isHandledUnauthorizedError,
+  localizeApiError,
+} from '@/lib/errors';
 import { formatTuitionFee } from '@/lib/format';
 import NotFoundPage from './NotFoundPage';
 
@@ -26,10 +29,10 @@ export default function CourseDetailPage() {
   const user = useAuthStore((state) => state.user);
   const isHydrating = useAuthStore((state) => state.isHydrating);
 
-  const detailQuery = usePublishedCourseDetail(id, isHydrating ? 'hydrating' : user?.id);
+  const detailQuery = usePublishedCourseDetail(id, user?.id, !isHydrating);
   const enrollMutation = useEnrollCourse();
 
-  if (detailQuery.isLoading || isHydrating) {
+  if (isHydrating || detailQuery.isLoading) {
     return <LoadingSpinner label="Đang tải thông tin chi tiết khóa học..." />;
   }
 
@@ -75,7 +78,9 @@ export default function CourseDetailPage() {
       await enrollMutation.mutateAsync(course.id);
       toast.success('Ghi danh khóa học thành công!');
     } catch (error) {
-      toast.error(localizeApiError(error));
+      if (!isHandledUnauthorizedError(error)) {
+        toast.error(localizeApiError(error));
+      }
     }
   };
 
@@ -97,17 +102,7 @@ export default function CourseDetailPage() {
         <article className="space-y-6 rounded-2xl border border-border bg-surface p-6 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <Badge variant="brand">{course.category}</Badge>
-            {course.isFull ? (
-              <Badge variant="danger">
-                <XCircle className="size-3.5" aria-hidden="true" />
-                Hết chỗ
-              </Badge>
-            ) : (
-              <Badge variant="success">
-                <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                Còn chỗ
-              </Badge>
-            )}
+            <CourseAvailabilityBadge isFull={course.isFull} />
             {course.isEnrolled ? (
               <Badge variant="brand">
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
@@ -141,7 +136,7 @@ export default function CourseDetailPage() {
                 <CalendarDays className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs text-ink-subtle">Cập nhật chương trình</p>
+                <p className="text-xs text-ink-subtle">Cập nhật khóa học</p>
                 <p className="text-sm font-semibold text-ink tabular-nums">{course.updatedAt}</p>
               </div>
             </div>
@@ -235,7 +230,7 @@ export default function CourseDetailPage() {
               </Button>
               {course.isEnrolled ? (
                 <p className="text-xs text-ink-muted">
-                  Xem lịch sử đăng ký tại mục{' '}
+                  Xem lịch sử ghi danh tại mục{' '}
                   <Link to="/my-courses" className="font-medium text-brand-700 underline">
                     Khóa học của tôi
                   </Link>

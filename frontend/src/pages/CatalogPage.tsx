@@ -1,26 +1,24 @@
 import { useEffect, useState } from 'react';
 import { BookOpenCheck, Search, X } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState, ErrorState } from '@/components/ui/state-views';
+import { EmptyState, ErrorState, LoadingSpinner } from '@/components/ui/state-views';
 import { CourseCard } from '@/features/courses/CourseCard';
 import {
   usePublishedCategories,
   usePublishedCourses,
 } from '@/features/courses/courses.api';
 import { localizeApiError } from '@/lib/errors';
+import { usePageParam, usePageRecovery } from '@/lib/use-page-param';
 import { cn } from '@/lib/utils';
 
 export default function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { currentPage, setPage, searchParams, setSearchParams } = usePageParam();
 
   const urlSearch = searchParams.get('search') ?? '';
   const urlCategory = searchParams.get('category') ?? '';
-  const parsedPage = Number(searchParams.get('page') ?? '1');
-  const currentPage = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
 
   const [searchInput, setSearchInput] = useState(urlSearch);
 
@@ -59,6 +57,7 @@ export default function CatalogPage() {
     page: currentPage,
     limit: 6,
   });
+  usePageRecovery(currentPage, coursesQuery.data?.meta?.totalPages, setPage);
 
   const handleCategorySelect = (category: string) => {
     setSearchParams((prev) => {
@@ -69,18 +68,6 @@ export default function CatalogPage() {
         next.delete('category');
       }
       next.delete('page');
-      return next;
-    });
-  };
-
-  const handlePageChange = (nextPage: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (nextPage <= 1) {
-        next.delete('page');
-      } else {
-        next.set('page', String(nextPage));
-      }
       return next;
     });
   };
@@ -102,7 +89,7 @@ export default function CatalogPage() {
               Danh mục khóa học công nghệ PKS
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-              Tra cứu các chương trình đào tạo Co-op IT, Tin học quốc tế MOS, Web chuẩn SEO và Mini-ERP với sĩ số cập nhật theo thời gian thực.
+              Tra cứu khóa học và số chỗ còn trống trong các chương trình Co-op IT, Tin học quốc tế MOS, Web chuẩn SEO và Mini-ERP.
             </p>
           </div>
 
@@ -150,6 +137,16 @@ export default function CatalogPage() {
           >
             Tất cả danh mục
           </button>
+
+          {categoriesQuery.isLoading ? (
+            <LoadingSpinner label="Đang tải danh mục..." />
+          ) : categoriesQuery.isError ? (
+            <ErrorState
+              title="Không thể tải bộ lọc danh mục"
+              message={localizeApiError(categoriesQuery.error)}
+              onRetry={() => void categoriesQuery.refetch()}
+            />
+          ) : null}
 
           {categories.map((category) => {
             const selected = urlCategory === category;
@@ -208,7 +205,7 @@ export default function CatalogPage() {
           title="Không tìm thấy khóa học phù hợp"
           description={
             hasActiveFilters
-              ? 'Không có khóa học đang mở nào khớp với từ khóa hoặc danh mục bạn đã chọn.'
+              ? 'Không có khóa học công khai nào khớp với từ khóa hoặc danh mục bạn đã chọn.'
               : 'Hiện chưa có khóa học nào được công khai trên hệ thống.'
           }
           action={
@@ -229,7 +226,7 @@ export default function CatalogPage() {
 
           <PaginationControls
             meta={coursesQuery.data.meta}
-            onPageChange={handlePageChange}
+            onPageChange={setPage}
             isFetching={coursesQuery.isFetching}
           />
         </>

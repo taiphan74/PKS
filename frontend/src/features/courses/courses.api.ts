@@ -21,7 +21,7 @@ export const coursesKeys = {
 export function usePublishedCourses(filters: PublishedCoursesFilters) {
   return useQuery({
     queryKey: coursesKeys.publishedList(filters),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<PaginatedEnvelope<Course>>('/courses', {
         query: {
           search: filters.search,
@@ -30,6 +30,7 @@ export function usePublishedCourses(filters: PublishedCoursesFilters) {
           limit: filters.limit ?? 6,
         },
         auth: false,
+        signal,
       }),
   });
 }
@@ -37,22 +38,28 @@ export function usePublishedCourses(filters: PublishedCoursesFilters) {
 export function usePublishedCategories() {
   return useQuery({
     queryKey: coursesKeys.categories(),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await apiRequest<SuccessEnvelope<string[]>>('/courses/categories', {
         auth: false,
+        signal,
       });
       return res.data;
     },
   });
 }
 
-export function usePublishedCourseDetail(courseId: string | undefined, userId?: string | null) {
+export function usePublishedCourseDetail(
+  courseId: string | undefined,
+  userId?: string | null,
+  enabled = true,
+) {
   return useQuery({
     queryKey: coursesKeys.detail(courseId ?? '', userId),
-    enabled: Boolean(courseId),
-    queryFn: async () => {
+    enabled: Boolean(courseId) && enabled,
+    queryFn: async ({ signal }) => {
       const res = await apiRequest<SuccessEnvelope<CourseDetail>>(`/courses/${courseId}`, {
         auth: true,
+        signal,
       });
       return res.data;
     },

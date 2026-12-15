@@ -1,7 +1,8 @@
-import { ArrowRight, CheckCircle2, UserRound, Users, XCircle } from 'lucide-react';
+import { ArrowRight, UserRound, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CourseAvailabilityBadge } from '@/components/ui/course-badges';
 import { formatTuitionFee } from '@/lib/format';
 import type { Course } from '@/lib/types';
 
@@ -11,17 +12,7 @@ export function CourseCard({ course }: { course: Course }) {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="brand">{course.category}</Badge>
-          {course.isFull ? (
-            <Badge variant="danger">
-              <XCircle className="size-3.5" aria-hidden="true" />
-              Hết chỗ
-            </Badge>
-          ) : (
-            <Badge variant="success">
-              <CheckCircle2 className="size-3.5" aria-hidden="true" />
-              Còn chỗ
-            </Badge>
-          )}
+          <CourseAvailabilityBadge isFull={course.isFull} />
         </div>
 
         <h2 className="mt-3 line-clamp-2 text-base font-semibold leading-snug text-ink">

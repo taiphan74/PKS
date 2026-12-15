@@ -2,39 +2,25 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  CheckCircle2,
   EyeOff,
   UserRound,
-  XCircle,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EnrollmentStatusBadge } from '@/components/ui/course-badges';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/state-views';
 import { useMyEnrollments } from '@/features/enrollments/enrollments.api';
 import { localizeApiError } from '@/lib/errors';
 import { formatTuitionFee } from '@/lib/format';
+import { usePageParam, usePageRecovery } from '@/lib/use-page-param';
 
 export default function MyCoursesPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const parsedPage = Number(searchParams.get('page') ?? '1');
-  const currentPage = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
-
+  const { currentPage, setPage } = usePageParam();
   const myEnrollmentsQuery = useMyEnrollments(currentPage, 10);
-
-  const handlePageChange = (nextPage: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (nextPage <= 1) {
-        next.delete('page');
-      } else {
-        next.set('page', String(nextPage));
-      }
-      return next;
-    });
-  };
+  usePageRecovery(currentPage, myEnrollmentsQuery.data?.meta?.totalPages, setPage);
 
   return (
     <section aria-labelledby="my-courses-heading" className="space-y-6">
@@ -72,7 +58,7 @@ export default function MyCoursesPage() {
         <EmptyState
           icon={<BookOpen className="size-5" />}
           title="Bạn chưa ghi danh khóa học nào"
-          description="Hãy khám phá danh mục khóa học công nghệ đang mở để đăng ký chương trình phù hợp."
+          description="Hãy khám phá danh mục khóa học công nghệ công khai để ghi danh khóa học phù hợp."
           action={
             <Button asChild>
               <Link to="/">Khám phá khóa học</Link>
@@ -93,17 +79,7 @@ export default function MyCoursesPage() {
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="brand">{enrollment.course.category}</Badge>
-                      {enrollment.status === 'CONFIRMED' ? (
-                        <Badge variant="success">
-                          <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                          Đã xác nhận
-                        </Badge>
-                      ) : (
-                        <Badge variant="danger">
-                          <XCircle className="size-3.5" aria-hidden="true" />
-                          Đã hủy
-                        </Badge>
-                      )}
+                      <EnrollmentStatusBadge status={enrollment.status} />
                       {isHidden ? (
                         <Badge variant="warning">
                           <EyeOff className="size-3.5" aria-hidden="true" />
@@ -158,7 +134,7 @@ export default function MyCoursesPage() {
 
           <PaginationControls
             meta={myEnrollmentsQuery.data.meta}
-            onPageChange={handlePageChange}
+            onPageChange={setPage}
             isFetching={myEnrollmentsQuery.isFetching}
           />
         </>
