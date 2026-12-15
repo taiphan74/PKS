@@ -95,7 +95,7 @@ Xây dựng ứng dụng web một trang (SPA) bằng React 19, Vite, TypeScript
 
 ### API Integration & Server State Rules
 
-- **Endpoint Alignment:** Consumes all endpoints defined in the backend specification under `/api`: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/courses`, `GET /api/courses/categories`, `GET /api/courses/:id`, `POST /api/enrollments`, `GET /api/enrollments/my`, `GET /api/admin/courses`, `GET /api/admin/courses/:id`, `POST /api/admin/courses`, `PATCH /api/admin/courses/:id`, `DELETE /api/admin/courses/:id`, and `GET /api/admin/courses/:id/enrollments`.
+- **Endpoint Alignment:** Consumes all endpoints defined in the backend specification under `/api`: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/courses`, `GET /api/courses/categories`, `GET /api/courses/:id`, `POST /api/enrollments`, `GET /api/enrollments/my`, `GET /api/admin/courses`, `GET /api/admin/courses/categories`, `GET /api/admin/courses/:id`, `POST /api/admin/courses`, `PATCH /api/admin/courses/:id`, `DELETE /api/admin/courses/:id`, and `GET /api/admin/courses/:id/enrollments`.
 - **Cache Invalidation & Source of Truth:**
   - After `POST /api/enrollments` succeeds (`201`) or returns a conflict (`409` such as `COURSE_FULL`, `ALREADY_ENROLLED`, `COURSE_NOT_AVAILABLE`), invalidate both the **Course** detail query and public catalog / `/my-courses` queries so **Available Seats**, **Enrolled Count**, and `isEnrolled` reflect the server response as the final authority.
   - After Admin create, update, publish/hide toggle, or delete mutations, invalidate Admin **Course** lists, **Published Course** lists, category options, and affected **Course** detail queries.
