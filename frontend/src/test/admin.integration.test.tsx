@@ -235,7 +235,7 @@ describe('Admin Course Management & Enrollment Roster', () => {
         userId: '01950000-0000-7000-8000-000000000002',
         courseId: '01950000-0000-7000-8000-000000000101',
         status: 'CONFIRMED',
-        enrolledAt: '2026-12-15T00:10:00.000Z',
+        enrolledAt: '2026-12-14T17:10:00.000Z',
         enrolledDate: '2026-12-15',
         student: {
           id: '01950000-0000-7000-8000-000000000002',
@@ -340,7 +340,7 @@ describe('Admin Course Management & Enrollment Roster', () => {
     const rosterDialog = await screen.findByRole('dialog');
     expect(await within(rosterDialog).findByText('Nguyễn Văn An')).toBeInTheDocument();
     expect(within(rosterDialog).getByText('student@pkstech.com.vn')).toBeInTheDocument();
-    expect(within(rosterDialog).getByText('2026-12-15')).toBeInTheDocument();
+    expect(within(rosterDialog).getByText('2026-12-15 00:10')).toBeInTheDocument();
 
     await user.click(within(rosterDialog).getByRole('button', { name: /Đóng bảng điều khiển/i }));
 

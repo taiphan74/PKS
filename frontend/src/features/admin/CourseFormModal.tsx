@@ -169,8 +169,8 @@ export function CourseFormModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!isPending) onOpenChange(next); }}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="shrink-0 border-b border-border px-6 py-4">
           <DialogTitle>
             {isEditing ? 'Chỉnh sửa khóa học' : 'Thêm khóa học mới'}
           </DialogTitle>
@@ -182,15 +182,20 @@ export function CourseFormModal({
         </DialogHeader>
 
         {isEditing && detailQuery.isError ? (
-          <ErrorState
-            title="Không thể tải thông tin khóa học"
-            message={localizeApiError(detailQuery.error)}
-            onRetry={() => void detailQuery.refetch()}
-          />
+          <div className="p-6">
+            <ErrorState
+              title="Không thể tải thông tin khóa học"
+              message={localizeApiError(detailQuery.error)}
+              onRetry={() => void detailQuery.refetch()}
+            />
+          </div>
         ) : isEditing && (!activeCourse || (detailQuery.isFetching && !isPending && !isDirty)) ? (
-          <LoadingSpinner label="Đang tải thông tin khóa học..." />
+          <div className="p-6">
+            <LoadingSpinner label="Đang tải thông tin khóa học..." />
+          </div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
+            <div className="flex-1 space-y-3.5 overflow-y-auto px-6 py-4">
             <div className="space-y-1.5">
               <Label htmlFor="admin-course-title">Tên khóa học</Label>
               <Input
@@ -296,7 +301,7 @@ export function CourseFormModal({
               <Label htmlFor="admin-course-description">Mô tả chi tiết</Label>
               <Textarea
                 id="admin-course-description"
-                rows={4}
+                rows={3}
                 placeholder="Nội dung giáo trình, đối tượng tham gia và kỹ năng đạt được"
                 aria-invalid={Boolean(errors.description)}
                 aria-describedby={
@@ -315,8 +320,8 @@ export function CourseFormModal({
               ) : null}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+              <div className="space-y-1.5 sm:col-span-4">
                 <Label htmlFor="admin-course-tuition">Học phí (VNĐ)</Label>
                 <Input
                   id="admin-course-tuition"
@@ -335,7 +340,7 @@ export function CourseFormModal({
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 sm:col-span-3">
                 <Label htmlFor="admin-course-capacity">Sĩ số tối đa</Label>
                 <Input
                   id="admin-course-capacity"
@@ -353,7 +358,7 @@ export function CourseFormModal({
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 sm:col-span-5">
                 <Label htmlFor="admin-course-status">Trạng thái hiển thị</Label>
                 <Controller
                   control={control}
@@ -385,8 +390,9 @@ export function CourseFormModal({
                 ) : null}
               </div>
             </div>
+            </div>
 
-            <DialogFooter>
+            <DialogFooter className="shrink-0 border-t border-border bg-surface px-6 py-3.5">
               <Button
                 type="button"
                 variant="outline"

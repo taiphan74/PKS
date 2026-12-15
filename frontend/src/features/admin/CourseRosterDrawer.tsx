@@ -14,6 +14,13 @@ import { localizeApiError } from '@/lib/errors';
 import type { Course } from '@/lib/types';
 import { useAdminCourseEnrollments } from './admin.api';
 
+const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 export function CourseRosterDrawer({
   course,
   onClose,
@@ -92,7 +99,9 @@ export function CourseRosterDrawer({
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays className="size-3.5 text-ink-subtle" aria-hidden="true" />
-                        {item.enrolledDate}
+                        <time dateTime={item.enrolledAt}>
+                          {item.enrolledDate} {vietnamTime.format(new Date(item.enrolledAt))}
+                        </time>
                       </span>
                     </div>
                   </div>
