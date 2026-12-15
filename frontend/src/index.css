@@ -4,22 +4,30 @@
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #f5f7fb;
+  --color-canvas: #f8f9ff;
+  --color-surface-subtle: #eff1fc;
+  --color-ink: #1e1b4b;
+  --color-ink-muted: #505574;
+  --color-ink-subtle: #606682;
+  --color-border: #dfe2f2;
+  --color-border-strong: #8589a8;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #635bdb;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #312e81;
+  --color-peach: #fdbcb4;
+  --color-mint: #a7f3d0;
+  --color-sky-soft: #bae6fd;
   --color-surface: #ffffff;
-  --color-surface-subtle: #eef2f8;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #64748b;
-  --color-border: #dce3ee;
-  --color-border-strong: #c3cfdf;
 
-  --color-brand-50: #eef5fc;
-  --color-brand-100: #d9e8f8;
-  --color-brand-200: #b7d4f2;
-  --color-brand-500: #1b66b3;
-  --color-brand-600: #135296;
-  --color-brand-700: #0f427a;
-  --color-brand-900: #09294d;
+  --radius-control: 14px;
+  --radius-panel: 24px;
+  --shadow-panel: 0 4px 10px rgb(49 46 129 / 4%), 0 16px 40px rgb(49 46 129 / 7%);
+  --shadow-action: inset 0 1px 2px rgb(255 255 255 / 24%), 0 5px 12px rgb(67 56 202 / 18%);
+  --ease-soft: cubic-bezier(.22, 1, .36, 1);
 }
 
 @layer base {
@@ -27,7 +35,20 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-canvas);
-    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    accent-color: var(--color-brand-600);
+    caret-color: var(--color-brand-700);
+    text-underline-offset: 0.2em;
+    scrollbar-color: var(--color-border-strong) var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   button:not(:disabled),
