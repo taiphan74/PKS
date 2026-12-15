@@ -70,17 +70,18 @@ Chạy các lệnh sau từ thư mục gốc để kiểm tra frontend, chạy u
     )
 
 - **Thiết kế CSDL & ERD:** Xem đặc tả chi tiết (Mermaid, Data Dictionary, ràng buộc PostgreSQL, chống Race Condition và Index) tại [docs/erd.md](./docs/erd.md) hoặc bản đồ họa trực tiếp [docs/erd.svg](./docs/erd.svg).
-- **Kiểm thử API:** Postman Collection và ảnh kết quả kiểm thử đang được theo dõi trong [danh sách cần hoàn thành](./docs/README.md).
+- **Kiểm thử API:** Xem [Postman Collection](./docs/postman_collection.json), [danh mục ảnh kiểm thử](./docs/test-screenshots/) và hướng dẫn chạy tại [docs/README.md](./docs/README.md).
 
 ![Sơ đồ ERD](./docs/erd.svg)
 
 ## 6. Tài khoản demo
 
-Sau khi seed trên database mới, mở [Đăng nhập](http://localhost:5173/login), chọn nút điền sẵn rồi bấm **Đăng nhập**. Chỉ dùng các tài khoản này cho môi trường demo cục bộ.
+Sau khi seed trên database mới, mở [Đăng nhập](http://localhost:5173/login), chọn nút điền sẵn rồi bấm **Đăng nhập**, hoặc dùng trực tiếp thông tin dưới đây để kiểm thử trên Postman. Chỉ dùng các tài khoản này cho môi trường demo cục bộ.
 
-| Vai trò | Email | Nút điền sẵn email và mật khẩu |
-|---|---|---|
-| Admin/Staff | `admin@pkstech.com.vn` | Admin Demo |
-| Student | `student@pkstech.com.vn` | Student Demo |
+| Vai trò | Email | Mật khẩu | Ghi chú |
+|---|---|---|---|
+| Admin/Staff | `admin@pkstech.com.vn` | `Admin@123` | Nút điền sẵn **Admin Demo** |
+| Student 1 | `student@pkstech.com.vn` | `Student@123` | Nút điền sẵn **Student Demo** (có sẵn 2 lượt ghi danh) |
+| Student 2 | `student2@pkstech.com.vn` | `Student@123` | Dùng để kiểm thử đăng ký song song / tách biệt dữ liệu |
 
 Tài khoản Student có sẵn hai lượt ghi danh. Mở **Khóa học của tôi** để xem ngày ghi danh và trạng thái. Với Admin, mở **Quản trị khóa học** để chỉnh sửa sĩ số và xem danh sách học viên.
