@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
@@ -273,7 +273,9 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
       expect(window.location.pathname).toBe('/');
     });
 
-    useAuthStore.getState().setSession('admin-token-2', adminUser);
+    act(() => {
+      useAuthStore.getState().setSession('admin-token-2', adminUser);
+    });
     await user.click(await screen.findByRole('link', { name: /Quản trị khóa học/i }));
     await waitFor(() => {
       expect(adminFetchCount).toBe(2);
