@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './alert-dialog';
-import { buttonVariants } from './button';
+import { buttonVariants } from './button-variants';
 
 export function ConfirmDialog({
   open,

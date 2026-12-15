@@ -46,14 +46,14 @@ export function AdminCourseFilters({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Tìm kiếm khóa học quản trị..."
             aria-label="Tìm kiếm khóa học quản trị"
-            className="pl-9 pr-9"
+            className="pl-10 pr-12"
           />
           {searchInput ? (
             <button
               type="button"
               aria-label="Xóa từ khóa"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-ink-subtle hover:bg-surface-subtle hover:text-ink"
+              className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control text-ink-subtle hover:bg-surface-subtle hover:text-ink"
             >
               <X className="size-3.5" />
             </button>
