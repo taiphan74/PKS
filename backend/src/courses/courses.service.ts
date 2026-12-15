@@ -46,6 +46,16 @@ export class CoursesService {
     return rows.map((row) => row.category);
   }
 
+  async listAllCategories(): Promise<string[]> {
+    const rows = await this.prisma.course.findMany({
+      distinct: ['category'],
+      select: { category: true },
+      orderBy: { category: 'asc' },
+    });
+
+    return rows.map((row) => row.category);
+  }
+
   async getPublishedDetail(
     courseId: string,
     user?: AuthenticatedUser | null,

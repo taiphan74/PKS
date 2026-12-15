@@ -1,0 +1,86 @@
+.campus-scene {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 8 / 5;
+  margin: auto;
+  perspective: 900px;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.campus-scene::before {
+  content: "";
+  position: absolute;
+  inset: 78% 17% 3% 10%;
+  background: radial-gradient(ellipse, #42338840, transparent 68%);
+  transform: rotate(5deg);
+}
+
+.campus-laptop {
+  position: absolute;
+  inset: 11% 19% 29% 23%;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(-20deg) rotateZ(5deg);
+}
+
+.campus-screen {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 1.7cqw solid #c6c1ff;
+  border-radius: 4cqw;
+  background: linear-gradient(140deg, #a69aff, var(--color-brand-600) 62%, #352c99);
+  box-shadow: inset 0 .6cqw 1.6cqw #25186555, .7cqw .3cqw .2cqw #9186da;
+}
+
+.campus-keyboard {
+  position: absolute;
+  inset: 99% -2% auto;
+  height: 65%;
+  transform-origin: top;
+  transform: rotateX(72deg);
+  border-radius: 1cqw 1cqw 3cqw 3cqw;
+  background: linear-gradient(155deg, #c5bef9, #f4f2ff 70%, #dad6ff);
+  box-shadow: 0 1.6cqw .3cqw #978dda, 0 2.4cqw 2cqw #392f8140;
+}
+
+.campus-keyboard::before,
+.campus-keyboard::after {
+  content: "";
+  position: absolute;
+  border-radius: 1cqw;
+}
+
+.campus-keyboard::before {
+  inset: 8% 7% 38%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7%, #dad5ff 7% 8.33%),
+    repeating-linear-gradient(transparent 0 19%, #dad5ff 19% 25%),
+    #766bd2;
+}
+
+.campus-keyboard::after {
+  inset: 68% 35% 5%;
+  background: #d6d1fa;
+  box-shadow: inset 0 .4cqw .5cqw #786dbc70;
+}
+
+.campus-tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  box-shadow: inset .7cqw .8cqw 1.4cqw #ffffffa8, inset -.6cqw -1.2cqw 1.6cqw #34205a24,
+    0 2.4cqw 3.2cqw #30247924;
+}
+
+.campus-tile svg { width: 57%; height: 57%; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .campus-laptop, .campus-tile { transition: translate .45s var(--ease-soft); }
+  .campus-scene:hover .campus-laptop { translate: 0 -2%; }
+  .campus-scene:hover .campus-tile { translate: 0 -8%; }
+}

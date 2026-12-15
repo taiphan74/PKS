@@ -39,3 +39,8 @@ AGENTS.md
 # Vite / TypeScript
 *.tsbuildinfo
 .vite/
+
+# Local AI design & product metadata
+.impeccable/
+PRODUCT.md
+DESIGN.md

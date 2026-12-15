@@ -89,6 +89,7 @@ Xây dựng RESTful API bằng NestJS, TypeScript, Prisma và PostgreSQL dưới
 | `POST` | `/api/enrollments` | `STUDENT` only | `courseId` | Creates **Enrollment** inside row-locked transaction; returns `201` |
 | `GET` | `/api/enrollments/my` | `STUDENT` only | `page?`, `limit?` | Paginated **Enrollment**s belonging only to authenticated **Student** |
 | `GET` | `/api/admin/courses` | `ADMIN` only | `search?`, `category?`, `status?`, `page?`, `limit?` | Paginated list of all **Course**s |
+| `GET` | `/api/admin/courses/categories` | `ADMIN` only | — | Returns distinct `string[]` of categories across all **Course**s (**Published Course** and **Hidden Course**) |
 | `GET` | `/api/admin/courses/:id` | `ADMIN` only | — | Returns any **Course** detail (including **Hidden Course**) |
 | `POST` | `/api/admin/courses` | `ADMIN` only | Course fields | Creates **Course** with `enrolledCount = 0`; returns `201` |
 | `PATCH` | `/api/admin/courses/:id` | `ADMIN` only | Partial course fields | Row-locked transaction checks `newCapacity >= enrolledCount` |

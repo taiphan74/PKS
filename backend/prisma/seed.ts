@@ -110,6 +110,29 @@ const SEED_COURSES = [
   },
 ];
 
+const DEMO_ROSTER_STUDENTS = [
+  { id: '01950000-0000-7000-8000-000000000011', fullName: 'Lê Minh Quân', email: 'hocvien01@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000012', fullName: 'Phạm Ngọc Mai', email: 'hocvien02@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000013', fullName: 'Hoàng Gia Huy', email: 'hocvien03@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000014', fullName: 'Vũ Thị Thanh Trúc', email: 'hocvien04@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000015', fullName: 'Đỗ Quốc Khánh', email: 'hocvien05@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000016', fullName: 'Bùi Thị Mỹ Linh', email: 'hocvien06@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000017', fullName: 'Đặng Thành Đạt', email: 'hocvien07@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000018', fullName: 'Ngô Phương Thảo', email: 'hocvien08@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000019', fullName: 'Dương Nhật Minh', email: 'hocvien09@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000020', fullName: 'Huỳnh Bảo Ngọc', email: 'hocvien10@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000021', fullName: 'Phan Anh Tuấn', email: 'hocvien11@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000022', fullName: 'Tô Khánh Linh', email: 'hocvien12@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000023', fullName: 'Lý Hoàng Phúc', email: 'hocvien13@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000024', fullName: 'Trương Quỳnh Anh', email: 'hocvien14@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000025', fullName: 'Mai Đức Trọng', email: 'hocvien15@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000026', fullName: 'Võ Minh Thư', email: 'hocvien16@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000027', fullName: 'Cao Tiến Dũng', email: 'hocvien17@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000028', fullName: 'Đinh Thị Hồng Nhung', email: 'hocvien18@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000029', fullName: 'Tạ Quang Vinh', email: 'hocvien19@pkstech.com.vn' },
+  { id: '01950000-0000-7000-8000-000000000030', fullName: 'Lâm Thảo Vy', email: 'hocvien20@pkstech.com.vn' },
+];
+
 async function main() {
   const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
   const studentPasswordHash = await bcrypt.hash('Student@123', 10);
@@ -159,14 +182,38 @@ async function main() {
     },
   });
 
+  const rosterStudents = [];
+  for (const demoStudent of DEMO_ROSTER_STUDENTS) {
+    const user = await prisma.user.upsert({
+      where: { email: demoStudent.email },
+      update: {
+        fullName: demoStudent.fullName,
+        role: UserRole.STUDENT,
+      },
+      create: {
+        id: demoStudent.id,
+        fullName: demoStudent.fullName,
+        email: demoStudent.email,
+        passwordHash: studentPasswordHash,
+        role: UserRole.STUDENT,
+      },
+    });
+    rosterStudents.push(user);
+  }
+
   const preEnrolledCourseIds = [
     '01950000-0000-7000-8000-000000000101',
     '01950000-0000-7000-8000-000000000102',
   ];
 
-  for (const course of SEED_COURSES) {
+  let totalSeedEnrollments = 0;
+
+  for (const [courseIndex, course] of SEED_COURSES.entries()) {
     const isPreEnrolled = preEnrolledCourseIds.includes(course.id);
-    const targetEnrolledCount = course.baseEnrolledCount + (isPreEnrolled ? 1 : 0);
+    const seedEnrolleeIds = [
+      ...(isPreEnrolled ? [student1.id] : []),
+      ...rosterStudents.slice(0, course.baseEnrolledCount).map((student) => student.id),
+    ];
 
     await prisma.course.upsert({
       where: { id: course.id },
@@ -177,8 +224,6 @@ async function main() {
         shortDescription: course.shortDescription,
         description: course.description,
         tuitionFee: course.tuitionFee,
-        capacity: course.capacity,
-        enrolledCount: targetEnrolledCount,
         status: course.status,
       },
       create: {
@@ -190,32 +235,54 @@ async function main() {
         description: course.description,
         tuitionFee: course.tuitionFee,
         capacity: course.capacity,
-        enrolledCount: targetEnrolledCount,
+        enrolledCount: 0,
         status: course.status,
       },
     });
-  }
 
-  for (const courseId of preEnrolledCourseIds) {
-    await prisma.enrollment.upsert({
-      where: {
-        userId_courseId: {
-          userId: student1.id,
-          courseId,
+    for (const [studentIndex, userId] of seedEnrolleeIds.entries()) {
+      const enrolledAt = new Date(
+        Date.UTC(2026, 11, 1 + (studentIndex % 12), 2 + (courseIndex % 8), (studentIndex * 7) % 60, 0),
+      );
+      await prisma.enrollment.upsert({
+        where: {
+          userId_courseId: {
+            userId,
+            courseId: course.id,
+          },
         },
-      },
-      update: {
+        update: {
+          status: EnrollmentStatus.CONFIRMED,
+        },
+        create: {
+          userId,
+          courseId: course.id,
+          status: EnrollmentStatus.CONFIRMED,
+          enrolledAt,
+        },
+      });
+      totalSeedEnrollments += 1;
+    }
+
+    const confirmedCount = await prisma.enrollment.count({
+      where: {
+        courseId: course.id,
         status: EnrollmentStatus.CONFIRMED,
       },
-      create: {
-        userId: student1.id,
-        courseId,
-        status: EnrollmentStatus.CONFIRMED,
+    });
+
+    await prisma.course.update({
+      where: { id: course.id },
+      data: {
+        capacity: Math.max(course.capacity, confirmedCount),
+        enrolledCount: confirmedCount,
       },
     });
   }
 
-  console.log('Seed completed: 3 users, 8 courses, 2 pre-enrollments for student@pkstech.com.vn.');
+  console.log(
+    `Seed completed: ${3 + rosterStudents.length} users, ${SEED_COURSES.length} courses, ${totalSeedEnrollments} confirmed enrollments (2 pre-enrollments for student@pkstech.com.vn).`,
+  );
 }
 
 main()
