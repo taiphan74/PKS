@@ -1,29 +1,15 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 import { useAuthStore } from '@/features/auth/auth.store';
-import type { CourseDetail, StudentEnrollment, User } from '@/lib/types';
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-const studentUser: User = {
-  id: '01950000-0000-7000-8000-000000000002',
-  fullName: 'Nguyễn Văn An',
-  email: 'student@pkstech.com.vn',
-  role: 'STUDENT',
-  createdAt: '2026-12-14',
-};
+import type { StudentEnrollment } from '@/lib/types';
+import { jsonResponse, makeCourseDetail, resetAuthState, studentUser } from './test-utils';
 
 const courseId = '01950000-0000-7000-8000-000000000106';
 
-function makeDetail(overrides: Partial<CourseDetail> = {}): CourseDetail {
-  return {
+function makeEnrollmentCourse(overrides: Parameters<typeof makeCourseDetail>[0] = {}) {
+  return makeCourseDetail({
     id: courseId,
     title: 'Phân tích Dữ liệu Kinh doanh với Excel Power Query',
     category: 'Tin học MOS',
@@ -34,19 +20,12 @@ function makeDetail(overrides: Partial<CourseDetail> = {}): CourseDetail {
     capacity: 15,
     enrolledCount: 14,
     availableSeats: 1,
-    isFull: false,
-    availabilityStatus: 'AVAILABLE',
-    status: 'PUBLISHED',
-    createdAt: '2026-12-14',
-    updatedAt: '2026-12-14',
-    isEnrolled: false,
     ...overrides,
-  };
+  });
 }
 
 beforeEach(() => {
-  localStorage.clear();
-  useAuthStore.setState({ token: null, user: null, isHydrating: false });
+  resetAuthState();
 });
 
 describe('Student Enrollment Flow & My Courses', () => {
@@ -68,7 +47,7 @@ describe('Student Enrollment Flow & My Courses', () => {
       if (url.includes(`/api/courses/${courseId}`)) {
         return jsonResponse({
           success: true,
-          data: makeDetail({
+          data: makeEnrollmentCourse({
             enrolledCount,
             availableSeats: Math.max(0, 15 - enrolledCount),
             isFull: enrolledCount >= 15,
@@ -91,7 +70,7 @@ describe('Student Enrollment Flow & My Courses', () => {
               status: 'CONFIRMED',
               enrolledAt: '2026-12-15T00:45:00.000Z',
               enrolledDate: '2026-12-15',
-              course: makeDetail({
+              course: makeEnrollmentCourse({
                 enrolledCount: 15,
                 availableSeats: 0,
                 isFull: true,
@@ -153,7 +132,7 @@ describe('Student Enrollment Flow & My Courses', () => {
       if (url.includes(`/api/courses/${courseId}`)) {
         return jsonResponse({
           success: true,
-          data: makeDetail(
+          data: makeEnrollmentCourse(
             serverFull
               ? {
                   enrolledCount: 15,
@@ -210,7 +189,7 @@ describe('Student Enrollment Flow & My Courses', () => {
         status: 'CONFIRMED',
         enrolledAt: '2026-12-15T00:15:00.000Z',
         enrolledDate: '2026-12-15',
-        course: makeDetail({
+        course: makeEnrollmentCourse({
           id: '01950000-0000-7000-8000-000000000108',
           title: 'Tích hợp Kế toán & Quản trị Kho Mini-ERP (Nội bộ)',
           category: 'Mini-ERP',
@@ -247,5 +226,32 @@ describe('Student Enrollment Flow & My Courses', () => {
     expect(screen.getByText('2026-12-15')).toBeInTheDocument();
     expect(screen.getByText(/Đã xác nhận/i)).toBeInTheDocument();
     expect(screen.getByText(/Khóa học đã tạm ẩn/i)).toBeInTheDocument();
+  });
+
+  it('isolates cached enrollments when students switch accounts', async () => {
+    useAuthStore.getState().setSession('token-a', studentUser);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, init) => {
+      const first = new Headers(init?.headers).get('Authorization') === 'Bearer token-a';
+      return jsonResponse({
+        success: true,
+        data: first ? [{
+          id: 'enrollment-a', userId: studentUser.id, courseId,
+          status: 'CONFIRMED', enrolledDate: '2026-12-15',
+          course: makeEnrollmentCourse({ title: 'Khóa riêng của A' }),
+        }] : [],
+        meta: { page: 1, limit: 10, totalItems: first ? 1 : 0, totalPages: 1 },
+      });
+    });
+    window.history.pushState({}, '', '/my-courses');
+    render(<App />);
+    await screen.findByText('Khóa riêng của A');
+
+    act(() => {
+      useAuthStore.getState().clearSession();
+      useAuthStore.getState().setSession('token-b', { ...studentUser, id: 'student-b' });
+    });
+
+    expect(screen.queryByText('Khóa riêng của A')).not.toBeInTheDocument();
+    expect(await screen.findByText('Bạn chưa ghi danh khóa học nào')).toBeInTheDocument();
   });
 });

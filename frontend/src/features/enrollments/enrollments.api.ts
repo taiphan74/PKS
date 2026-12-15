@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/features/auth/auth.store';
 import { coursesKeys } from '@/features/courses/courses.api';
 import { apiRequest } from '@/lib/api';
 import type {
@@ -9,16 +10,21 @@ import type {
 
 export const enrollmentsKeys = {
   all: ['enrollments'] as const,
-  myList: (page: number, limit: number) => ['enrollments', 'my', page, limit] as const,
+  myList: (userId: string | undefined, page: number, limit: number) =>
+    ['enrollments', 'my', userId, page, limit] as const,
 };
 
 export function useMyEnrollments(page = 1, limit = 10) {
+  const userId = useAuthStore((state) => state.user?.id);
+
   return useQuery({
-    queryKey: enrollmentsKeys.myList(page, limit),
-    queryFn: () =>
+    queryKey: enrollmentsKeys.myList(userId, page, limit),
+    enabled: Boolean(userId),
+    queryFn: ({ signal }) =>
       apiRequest<PaginatedEnvelope<StudentEnrollment>>('/enrollments/my', {
         query: { page, limit },
         auth: true,
+        signal,
       }),
   });
 }
