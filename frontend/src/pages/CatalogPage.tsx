@@ -118,7 +118,7 @@ export default function CatalogPage() {
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Tìm kiếm khóa học theo tên..."
               aria-label="Tìm kiếm khóa học theo tên"
-              className="pl-10 pr-12"
+              className={searchInput ? 'pl-10 pr-12' : 'pl-10 pr-4'}
             />
             {searchInput ? (
               <button

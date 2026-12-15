@@ -46,7 +46,7 @@ export function AdminCourseFilters({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Tìm kiếm khóa học quản trị..."
             aria-label="Tìm kiếm khóa học quản trị"
-            className="pl-10 pr-12"
+            className={searchInput ? 'pl-10 pr-12' : 'pl-10 pr-4'}
           />
           {searchInput ? (
             <button
