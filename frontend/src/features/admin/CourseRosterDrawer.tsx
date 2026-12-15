@@ -74,13 +74,13 @@ export function CourseRosterDrawer({
                     className="space-y-2 rounded-xl border border-border bg-canvas p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-ink">
                           {item.student.fullName}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-ink-muted">
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
                           <Mail className="size-3.5 shrink-0 text-ink-subtle" aria-hidden="true" />
-                          <span>{item.student.email}</span>
+                          <span className="truncate">{item.student.email}</span>
                         </p>
                       </div>
                       <EnrollmentStatusBadge status={item.status} />
