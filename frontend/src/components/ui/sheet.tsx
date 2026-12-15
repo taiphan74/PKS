@@ -43,7 +43,7 @@ const SheetContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Đóng bảng điều khiển"
-        className="absolute right-4 top-4 rounded-lg p-1.5 text-ink-subtle transition-colors hover:bg-surface-subtle hover:text-ink"
+        className="absolute right-2 top-2 grid size-11 place-items-center rounded-control text-ink-subtle transition-colors hover:bg-surface-subtle hover:text-ink"
       >
         <X className="size-4" />
       </DialogPrimitive.Close>

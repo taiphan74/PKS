@@ -228,4 +228,55 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
     expect(useAuthStore.getState().user).toEqual(adminUser);
     expect(localStorage.getItem('pks_portal_access_token')).toBe('new-token');
   });
+
+  it('clears cached admin queries on logout so stale private data is not reused', async () => {
+    const user = userEvent.setup();
+    let adminFetchCount = 0;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/admin/courses/categories')) {
+        return jsonResponse({ success: true, data: ['Co-op IT'] });
+      }
+      if (url.includes('/api/admin/courses')) {
+        adminFetchCount += 1;
+        return jsonResponse({
+          success: true,
+          data: [],
+          meta: { page: 1, limit: 10, totalItems: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false },
+        });
+      }
+      if (url.includes('/api/courses/categories')) {
+        return jsonResponse({ success: true, data: [] });
+      }
+      if (url.includes('/api/courses')) {
+        return jsonResponse({
+          success: true,
+          data: [],
+          meta: { page: 1, limit: 6, totalItems: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false },
+        });
+      }
+      return jsonResponse({ success: true, data: [] });
+    });
+
+    useAuthStore.getState().setSession('admin-token-1', adminUser);
+    window.history.pushState({}, '', '/admin');
+    render(<App />);
+
+    expect(await screen.findByText(/Quản trị danh mục khóa học/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(adminFetchCount).toBe(1);
+    });
+
+    await user.click(screen.getByRole('button', { name: /Đăng xuất/i }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/');
+    });
+
+    useAuthStore.getState().setSession('admin-token-2', adminUser);
+    await user.click(await screen.findByRole('link', { name: /Quản trị khóa học/i }));
+    await waitFor(() => {
+      expect(adminFetchCount).toBe(2);
+    });
+  });
 });

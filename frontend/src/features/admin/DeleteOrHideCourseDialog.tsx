@@ -24,11 +24,18 @@ export function DeleteOrHideCourseDialog({
     setForceHideMode(false);
   }, [course?.id]);
 
-  const shouldGuideHide = Boolean(course && (course.enrolledCount > 0 || forceHideMode));
+  const hasEnrollments = Boolean(course && (course.enrolledCount > 0 || forceHideMode));
+  const isAlreadyHidden = Boolean(hasEnrollments && course?.status === 'HIDDEN');
+  const shouldGuideHide = Boolean(hasEnrollments && !isAlreadyHidden);
   const isPending = deleteMutation.isPending || updateMutation.isPending;
 
   const handleConfirm = async () => {
     if (!course || isPending) {
+      return;
+    }
+
+    if (isAlreadyHidden) {
+      onClose();
       return;
     }
 
@@ -74,19 +81,28 @@ export function DeleteOrHideCourseDialog({
         }
       }}
       title={
-        shouldGuideHide
+        hasEnrollments
           ? 'Không thể xóa khóa học đã có học viên'
           : 'Xác nhận xóa khóa học'
       }
       description={
-        shouldGuideHide && course
-          ? course.enrolledCount > 0
-            ? `Khóa học "${course.title}" hiện có ${course.enrolledCount} học viên ghi danh nên không thể xóa vĩnh viễn. Bạn có muốn chuyển khóa học sang trạng thái Ẩn để ngừng tiếp nhận ghi danh mới không?`
-            : `Khóa học "${course.title}" đã phát sinh học viên ghi danh nên không thể xóa vĩnh viễn. Bạn có muốn chuyển khóa học sang trạng thái Ẩn để ngừng tiếp nhận ghi danh mới không?`
-          : `Bạn có chắc chắn muốn xóa vĩnh viễn khóa học "${course?.title ?? ''}"? Hành động này không thể hoàn tác.`
+        isAlreadyHidden && course
+          ? `Khóa học "${course.title}" đã có học viên ghi danh nên không thể xóa vĩnh viễn để bảo toàn lịch sử. Khóa học hiện đã ở trạng thái Ẩn và ngừng tiếp nhận ghi danh mới.`
+          : shouldGuideHide && course
+            ? course.enrolledCount > 0
+              ? `Khóa học "${course.title}" hiện có ${course.enrolledCount} học viên ghi danh nên không thể xóa vĩnh viễn. Bạn có muốn chuyển khóa học sang trạng thái Ẩn để ngừng tiếp nhận ghi danh mới không?`
+              : `Khóa học "${course.title}" đã phát sinh học viên ghi danh nên không thể xóa vĩnh viễn. Bạn có muốn chuyển khóa học sang trạng thái Ẩn để ngừng tiếp nhận ghi danh mới không?`
+            : `Bạn có chắc chắn muốn xóa vĩnh viễn khóa học "${course?.title ?? ''}"? Hành động này không thể hoàn tác.`
       }
-      confirmLabel={shouldGuideHide ? 'Chuyển sang trạng thái Ẩn' : 'Xóa vĩnh viễn'}
-      variant={shouldGuideHide ? 'default' : 'destructive'}
+      confirmLabel={
+        isAlreadyHidden
+          ? 'Đã hiểu'
+          : shouldGuideHide
+            ? 'Chuyển sang trạng thái Ẩn'
+            : 'Xóa vĩnh viễn'
+      }
+      hideCancel={isAlreadyHidden}
+      variant={hasEnrollments ? 'default' : 'destructive'}
       isPending={isPending}
       onConfirm={() => {
         void handleConfirm();

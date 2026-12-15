@@ -122,6 +122,15 @@ describe('Published Course Catalog & Detail', () => {
       if (url.includes('/api/courses/categories')) {
         return jsonResponse({ success: true, data: [] });
       }
+      if (url.includes('/api/courses/not-a-uuid')) {
+        return jsonResponse(
+          {
+            success: false,
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid UUID', details: null },
+          },
+          400,
+        );
+      }
       if (url.includes('/api/courses/01950000-0000-7000-8000-000000000999')) {
         return jsonResponse(
           {
@@ -177,6 +186,12 @@ describe('Published Course Catalog & Detail', () => {
     cleanup();
 
     window.history.pushState({}, '', '/courses/01950000-0000-7000-8000-000000000999');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /Không tìm thấy khóa học/i })).toBeInTheDocument();
+
+    cleanup();
+
+    window.history.pushState({}, '', '/courses/not-a-uuid');
     render(<App />);
     expect(await screen.findByRole('heading', { name: /Không tìm thấy khóa học/i })).toBeInTheDocument();
 

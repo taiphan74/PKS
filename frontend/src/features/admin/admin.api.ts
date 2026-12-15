@@ -31,6 +31,7 @@ export interface UpsertCoursePayload {
 export const adminKeys = {
   all: ['admin'] as const,
   courses: (filters: AdminCoursesFilters) => ['admin', 'courses', filters] as const,
+  categories: () => ['admin', 'courses', 'categories'] as const,
   detail: (id: string) => ['admin', 'courses', 'detail', id] as const,
   enrollments: (courseId: string, page: number, limit: number) =>
     ['admin', 'courses', courseId, 'enrollments', page, limit] as const,
@@ -58,6 +59,19 @@ export function useAdminCourses(filters: AdminCoursesFilters) {
         auth: true,
         signal,
       }),
+  });
+}
+
+export function useAdminCategories() {
+  return useQuery({
+    queryKey: adminKeys.categories(),
+    queryFn: async ({ signal }) => {
+      const res = await apiRequest<SuccessEnvelope<string[]>>('/admin/courses/categories', {
+        auth: true,
+        signal,
+      });
+      return res.data;
+    },
   });
 }
 

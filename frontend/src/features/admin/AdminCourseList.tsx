@@ -92,11 +92,11 @@ export function AdminCourseList({
   return (
     <div className="overflow-hidden rounded-panel bg-surface shadow-panel">
       <div className="hidden border-b border-border bg-canvas px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle lg:grid lg:grid-cols-12 lg:gap-4">
-        <div className="col-span-4">Khóa học &amp; giảng viên</div>
+        <div className="col-span-3">Khóa học &amp; giảng viên</div>
         <div className="col-span-2">Danh mục</div>
         <div className="col-span-2">Học phí / Sĩ số</div>
         <div className="col-span-2">Trạng thái</div>
-        <div className="col-span-2 text-right">Thao tác</div>
+        <div className="col-span-3 text-right">Thao tác</div>
       </div>
 
       <div className="divide-y divide-border">
@@ -108,7 +108,7 @@ export function AdminCourseList({
               key={course.id}
               className="flex flex-col gap-4 p-5 lg:grid lg:grid-cols-12 lg:items-center lg:gap-4 lg:py-4"
             >
-              <div className="min-w-0 lg:col-span-4">
+              <div className="min-w-0 lg:col-span-3">
                 <h2 className="text-sm font-semibold leading-snug text-ink">{course.title}</h2>
                 <p className="mt-1 text-xs text-ink-muted">{course.instructorName}</p>
               </div>
@@ -135,7 +135,7 @@ export function AdminCourseList({
                 <CourseAvailabilityBadge isFull={course.isFull} availableVariant="neutral" />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 lg:col-span-2 lg:justify-end">
+              <div className="flex flex-wrap items-center gap-1.5 lg:col-span-3 lg:justify-end">
                 <Button
                   type="button"
                   variant="outline"

@@ -33,10 +33,10 @@ export function Navbar() {
   }, [user?.role]);
 
   const handleLogout = () => {
-    clearSession();
     setMobileOpen(false);
+    navigate('/', { replace: true });
+    queueMicrotask(() => clearSession());
     toast.success('Đã đăng xuất khỏi hệ thống.');
-    navigate('/');
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>

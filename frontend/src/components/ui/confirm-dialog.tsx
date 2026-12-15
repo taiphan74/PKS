@@ -17,6 +17,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = 'Xác nhận',
   cancelLabel = 'Hủy',
+  hideCancel = false,
   variant = 'destructive',
   isPending = false,
   onConfirm,
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  hideCancel?: boolean;
   variant?: 'default' | 'destructive';
   isPending?: boolean;
   onConfirm: () => void;
@@ -39,7 +41,9 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
+          {hideCancel ? null : (
+            <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
+          )}
           <AlertDialogAction
             disabled={isPending}
             className={buttonVariants({ variant })}

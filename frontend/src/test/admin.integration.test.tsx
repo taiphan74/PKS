@@ -34,7 +34,7 @@ describe('Admin Course Management & Enrollment Roster', () => {
       const url = String(input);
       const method = init?.method ?? 'GET';
 
-      if (url.includes('/api/courses/categories')) {
+      if (url.includes('/api/admin/courses/categories')) {
         return jsonResponse({
           success: true,
           data: ['Co-op IT', 'Tin học MOS', 'Web & SEO', 'Mini-ERP'],
@@ -158,6 +158,10 @@ describe('Admin Course Management & Enrollment Roster', () => {
     );
     const tuitionInput = within(dialog).getByLabelText(/Học phí/i);
     await user.clear(tuitionInput);
+    await user.click(within(dialog).getByRole('button', { name: /Lưu khóa học/i }));
+    expect(
+      await within(dialog).findByText(/Vui lòng nhập học phí là số nguyên không âm/i),
+    ).toBeInTheDocument();
     await user.type(tuitionInput, '2500000');
     const capacityInput = within(dialog).getByLabelText(/Sĩ số tối đa/i);
     await user.clear(capacityInput);
@@ -249,7 +253,7 @@ describe('Admin Course Management & Enrollment Roster', () => {
       const url = String(input);
       const method = init?.method ?? 'GET';
 
-      if (url.includes('/api/courses/categories')) {
+      if (url.includes('/api/admin/courses/categories')) {
         return jsonResponse({ success: true, data: ['Co-op IT', 'Mini-ERP'] });
       }
 
@@ -349,6 +353,19 @@ describe('Admin Course Management & Enrollment Roster', () => {
 
     await waitFor(() => {
       expect(within(fullstackContainer).getByText(/Đang ẩn/i)).toBeInTheDocument();
+    });
+
+    await user.click(within(fullstackContainer).getByRole('button', { name: /Xóa/i }));
+    const alreadyHiddenDialog = await screen.findByRole('alertdialog');
+    expect(
+      within(alreadyHiddenDialog).getByText(/hiện đã ở trạng thái Ẩn/i),
+    ).toBeInTheDocument();
+    expect(
+      within(alreadyHiddenDialog).queryByRole('button', { name: /Chuyển sang trạng thái Ẩn/i }),
+    ).toBeNull();
+    await user.click(within(alreadyHiddenDialog).getByRole('button', { name: /^Đã hiểu$/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).toBeNull();
     });
 
     const raceCourseContainer = screen

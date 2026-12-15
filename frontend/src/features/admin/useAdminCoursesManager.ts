@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { usePublishedCategories } from '@/features/courses/courses.api';
 import { isHandledUnauthorizedError, localizeApiError } from '@/lib/errors';
 import { usePageRecovery } from '@/lib/use-page-param';
 import type { Course, CourseStatus } from '@/lib/types';
-import { useAdminCourses, useUpdateCourse } from './admin.api';
+import { useAdminCategories, useAdminCourses, useUpdateCourse } from './admin.api';
 import type { AdminStatusFilter } from './AdminCourseFilters';
 
 export function useAdminCoursesManager() {
@@ -29,7 +28,18 @@ export function useAdminCoursesManager() {
     return () => window.clearTimeout(timer);
   }, [searchInput, debouncedSearch]);
 
-  const categoriesQuery = usePublishedCategories();
+  const categoriesQuery = useAdminCategories();
+
+  useEffect(() => {
+    if (
+      selectedCategory &&
+      categoriesQuery.isSuccess &&
+      !categoriesQuery.data.includes(selectedCategory)
+    ) {
+      setSelectedCategory('');
+      setPage(1);
+    }
+  }, [selectedCategory, categoriesQuery.isSuccess, categoriesQuery.data]);
   const coursesQuery = useAdminCourses({
     search: debouncedSearch || undefined,
     category: selectedCategory || undefined,

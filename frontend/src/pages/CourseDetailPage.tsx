@@ -39,7 +39,9 @@ export default function CourseDetailPage() {
   if (detailQuery.isError) {
     if (
       detailQuery.error instanceof ApiClientError &&
-      (detailQuery.error.status === 404 || detailQuery.error.code === 'COURSE_NOT_FOUND')
+      (detailQuery.error.status === 404 ||
+        detailQuery.error.code === 'COURSE_NOT_FOUND' ||
+        (detailQuery.error.status === 400 && detailQuery.error.code === 'VALIDATION_ERROR'))
     ) {
       return (
         <NotFoundPage

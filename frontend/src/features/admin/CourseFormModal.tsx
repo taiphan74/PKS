@@ -187,7 +187,7 @@ export function CourseFormModal({
             message={localizeApiError(detailQuery.error)}
             onRetry={() => void detailQuery.refetch()}
           />
-        ) : isEditing && (!activeCourse || (detailQuery.isFetching && !isPending)) ? (
+        ) : isEditing && (!activeCourse || (detailQuery.isFetching && !isPending && !isDirty)) ? (
           <LoadingSpinner label="Đang tải thông tin khóa học..." />
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -326,7 +326,7 @@ export function CourseFormModal({
                   aria-invalid={Boolean(errors.tuitionFee)}
                   aria-describedby={errors.tuitionFee ? 'admin-course-tuition-error' : undefined}
                   disabled={isPending}
-                  {...register('tuitionFee')}
+                  {...register('tuitionFee', { valueAsNumber: true })}
                 />
                 {errors.tuitionFee ? (
                   <p id="admin-course-tuition-error" className="text-xs font-medium text-rose-600">
@@ -344,7 +344,7 @@ export function CourseFormModal({
                   aria-invalid={Boolean(errors.capacity)}
                   aria-describedby={errors.capacity ? 'admin-course-capacity-error' : undefined}
                   disabled={isPending}
-                  {...register('capacity')}
+                  {...register('capacity', { valueAsNumber: true })}
                 />
                 {errors.capacity ? (
                   <p id="admin-course-capacity-error" className="text-xs font-medium text-rose-600">

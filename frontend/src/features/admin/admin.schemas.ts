@@ -26,12 +26,12 @@ export function buildCourseFormSchema(minCapacity = 1) {
       .string()
       .trim()
       .min(1, 'Vui lòng nhập nội dung mô tả chi tiết khóa học.'),
-    tuitionFee: z.coerce
-      .number({ invalid_type_error: 'Học phí phải là số nguyên không âm.' })
+    tuitionFee: z
+      .number({ invalid_type_error: 'Vui lòng nhập học phí là số nguyên không âm.' })
       .int('Học phí phải là số nguyên.')
       .min(0, 'Học phí không được nhỏ hơn 0.'),
-    capacity: z.coerce
-      .number({ invalid_type_error: 'Sĩ số tối đa phải là số nguyên dương.' })
+    capacity: z
+      .number({ invalid_type_error: 'Vui lòng nhập sĩ số tối đa là số nguyên dương.' })
       .int('Sĩ số tối đa phải là số nguyên.')
       .min(1, 'Sĩ số tối đa phải từ 1 học viên trở lên.')
       .refine((val) => val >= minCapacity, {
