@@ -192,10 +192,10 @@ export default function CatalogPage() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="space-y-4 rounded-2xl border border-border bg-surface p-5"
+              className="space-y-4 rounded-panel bg-surface p-5 shadow-panel"
             >
               <div className="flex justify-between">
-                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="size-12 rounded-control" />
                 <Skeleton className="h-5 w-20 rounded-full" />
               </div>
               <Skeleton className="h-6 w-4/5" />

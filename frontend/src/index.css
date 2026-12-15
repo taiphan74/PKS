@@ -67,3 +67,24 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@layer components {
+  .seat-meter {
+    appearance: none;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-surface-subtle);
+  }
+  .seat-meter::-webkit-meter-bar {
+    background: transparent;
+    border: 0;
+  }
+  .seat-meter::-webkit-meter-optimum-value {
+    background: currentColor;
+    border-radius: 9999px;
+  }
+  .seat-meter::-moz-meter-bar {
+    background: currentColor;
+    border-radius: 9999px;
+  }
+}

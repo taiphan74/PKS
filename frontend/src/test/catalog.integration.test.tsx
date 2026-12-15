@@ -78,6 +78,15 @@ describe('Published Course Catalog & Detail', () => {
     render(<App />);
 
     expect(await screen.findByText('Lập trình Web Fullstack NestJS & React')).toBeInTheDocument();
+    const shortcut = screen.getByRole('link', { name: 'Khám phá khóa học' });
+    const search = screen.getByRole('searchbox', { name: 'Tìm kiếm khóa học theo tên' });
+    expect(search.id).toBeTruthy();
+    expect(shortcut).toHaveAttribute('href', `#${search.id}`);
+    for (const course of [openCourse, fullCourse]) {
+      const meter = screen.getByRole('meter', { name: `Sĩ số ${course.title}` });
+      expect(meter).toHaveAttribute('value', String(course.enrolledCount));
+      expect(meter).toHaveAttribute('max', String(course.capacity));
+    }
     expect(screen.getByText('4.500.000 ₫')).toBeInTheDocument();
     expect(screen.getByText('Miễn phí')).toBeInTheDocument();
     expect(screen.getByText('Còn chỗ')).toBeInTheDocument();
