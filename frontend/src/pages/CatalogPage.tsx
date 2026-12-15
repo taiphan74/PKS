@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Search, X } from 'lucide-react';
+import { ArrowDown, BookOpenCheck, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState, LoadingSpinner } from '@/components/ui/state-views';
+import { CampusScene } from '@/features/courses/CampusScene';
 import { CourseCard } from '@/features/courses/CourseCard';
 import {
   usePublishedCategories,
@@ -82,36 +83,49 @@ export default function CatalogPage() {
 
   return (
     <section aria-labelledby="catalog-heading" className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <h1 id="catalog-heading" className="text-2xl font-bold tracking-tight text-ink">
-              Danh mục khóa học công nghệ PKS
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-              Tra cứu khóa học và số chỗ còn trống trong các chương trình Co-op IT, Tin học quốc tế MOS, Web chuẩn SEO và Mini-ERP.
-            </p>
-          </div>
+      <div className="grid items-center overflow-hidden rounded-[2rem] bg-brand-100 px-6 py-7 md:grid-cols-2 md:px-9 lg:px-14">
+        <div>
+          <h1 id="catalog-heading" className="text-3xl font-bold leading-[1.16] tracking-tight text-ink sm:text-4xl lg:text-5xl xl:text-6xl">
+            Học công nghệ.
+            <span className="block text-brand-700">Mở lối tương lai.</span>
+          </h1>
+          <p className="mt-4 max-w-md leading-relaxed text-ink-muted">
+            Khám phá khóa học Co-op IT, Tin học quốc tế MOS, Web chuẩn SEO và Mini-ERP tại PKS.
+          </p>
+          <Button asChild size="lg" className="mt-6">
+            <a href="#course-search">Khám phá khóa học <ArrowDown aria-hidden="true" /></a>
+          </Button>
+        </div>
+        <div className="mx-auto mt-3 w-full max-w-64 md:mt-0 md:max-w-none">
+          <CampusScene />
+        </div>
+      </div>
 
+      <div className="pt-2">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <h2 className="text-2xl font-bold tracking-tight text-ink">
+            Danh mục khóa học công nghệ PKS
+          </h2>
           <div className="relative w-full lg:w-80">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
               aria-hidden="true"
             />
             <Input
+              id="course-search"
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Tìm kiếm khóa học theo tên..."
               aria-label="Tìm kiếm khóa học theo tên"
-              className="pl-9 pr-9"
+              className="pl-10 pr-12"
             />
             {searchInput ? (
               <button
                 type="button"
                 aria-label="Xóa từ khóa tìm kiếm"
                 onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-ink-subtle hover:bg-surface-subtle hover:text-ink"
+                className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control text-ink-subtle hover:bg-surface-subtle hover:text-ink"
               >
                 <X className="size-3.5" />
               </button>
@@ -122,17 +136,17 @@ export default function CatalogPage() {
         <div
           role="group"
           aria-label="Lọc theo danh mục khóa học"
-          className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4"
+          className="mt-4 flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
             onClick={() => handleCategorySelect('')}
             aria-pressed={urlCategory === ''}
             className={cn(
-              'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150',
+              'min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-150',
               urlCategory === ''
                 ? 'border-brand-600 bg-brand-600 text-white'
-                : 'border-border bg-canvas text-ink-muted hover:border-border-strong hover:text-ink',
+                : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink',
             )}
           >
             Tất cả danh mục
@@ -157,10 +171,10 @@ export default function CatalogPage() {
                 onClick={() => handleCategorySelect(category)}
                 aria-pressed={selected}
                 className={cn(
-                  'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150',
+                  'min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-150',
                   selected
                     ? 'border-brand-600 bg-brand-600 text-white'
-                    : 'border-border bg-canvas text-ink-muted hover:border-border-strong hover:text-ink',
+                    : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink',
                 )}
               >
                 {category}
