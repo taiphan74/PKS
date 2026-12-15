@@ -1,0 +1,15 @@
+
+**/.env
+**/.env.*
+**/.vercel
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/AGENTS.md
+**/.impeccable
+**/DESIGN.md
+**/PRODUCT.md
+.neon
+ND_PV_FULLSTACK.pdf
+docs/
