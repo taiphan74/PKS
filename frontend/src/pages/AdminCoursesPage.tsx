@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { ErrorState, LoadingSpinner } from '@/components/ui/state-views';
 import { localizeApiError } from '@/lib/errors';
@@ -89,6 +90,23 @@ export default function AdminCoursesPage() {
       <CourseRosterDrawer
         course={manager.rosterCourse}
         onClose={() => manager.setRosterCourse(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(manager.hideTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !manager.isHiding) {
+            manager.handleCloseHide();
+          }
+        }}
+        title="Xác nhận tạm ẩn khóa học"
+        description={`Bạn có chắc chắn muốn chuyển khóa học "${manager.hideTarget?.title ?? ''}" sang trạng thái Ẩn? Khóa học sẽ ngừng hiển thị trên danh mục công khai và ngừng tiếp nhận ghi danh mới (bạn có thể bật lại bằng nút Công khai bất cứ lúc nào).`}
+        confirmLabel="Tạm ẩn khóa học"
+        variant="default"
+        isPending={manager.isHiding}
+        onConfirm={() => {
+          void manager.handleConfirmHide();
+        }}
       />
 
       <DeleteOrHideCourseDialog

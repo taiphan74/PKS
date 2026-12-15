@@ -22,7 +22,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthHydrator>
         <AppRouter />
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster position="top-right" richColors closeButton offset={{ top: 76, right: 24 }} />
       </AuthHydrator>
     </QueryClientProvider>
   );

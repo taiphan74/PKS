@@ -117,6 +117,15 @@ describe('Student Enrollment Flow & My Courses', () => {
       ).toBeDisabled();
     });
     expect(screen.getByText(/0 chỗ/i)).toBeInTheDocument();
+
+    const inlineMyCoursesLink = screen
+      .getAllByRole('link', { name: /^Khóa học của tôi$/i })
+      .find((el) => el.closest('aside'));
+    expect(inlineMyCoursesLink).toBeDefined();
+    await user.click(inlineMyCoursesLink!);
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/my-courses');
+    });
   });
 
   it('handles 409 COURSE_FULL conflict with Toast and refreshes course availability from server', async () => {

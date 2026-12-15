@@ -336,6 +336,16 @@ describe('Admin Course Management & Enrollment Roster', () => {
       expect(within(draftContainer).getByRole('button', { name: /^Ẩn$/i })).toBeInTheDocument();
     });
 
+    await user.click(within(draftContainer).getByRole('button', { name: /^Ẩn$/i }));
+    const hideConfirmDialog = await screen.findByRole('alertdialog');
+    expect(
+      within(hideConfirmDialog).getByText(/Xác nhận tạm ẩn khóa học/i),
+    ).toBeInTheDocument();
+    await user.click(within(hideConfirmDialog).getByRole('button', { name: /Tạm ẩn khóa học/i }));
+    await waitFor(() => {
+      expect(within(draftContainer).getByRole('button', { name: /^Công khai$/i })).toBeInTheDocument();
+    });
+
     const fullstackContainer = screen
       .getAllByText('Lập trình Web Fullstack NestJS & React')[0]
       .closest('tr, article') as HTMLElement;

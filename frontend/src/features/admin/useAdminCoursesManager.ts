@@ -18,6 +18,8 @@ export function useAdminCoursesManager() {
   const [rosterCourse, setRosterCourse] = useState<Course | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [deleteTargetSnapshot, setDeleteTargetSnapshot] = useState<Course | null>(null);
+  const [hideTargetId, setHideTargetId] = useState<string | null>(null);
+  const [hideTargetSnapshot, setHideTargetSnapshot] = useState<Course | null>(null);
 
   useEffect(() => {
     if (searchInput.trim() === debouncedSearch) return;
@@ -80,9 +82,8 @@ export function useAdminCoursesManager() {
     setFormOpen(true);
   };
 
-  const handleToggleVisibility = async (course: Course) => {
-    const nextStatus: CourseStatus = course.status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED';
-    if (updateMutation.isPending) return;
+  const applyCourseVisibility = async (course: Course, nextStatus: CourseStatus) => {
+    if (updateMutation.isPending) return false;
     try {
       await updateMutation.mutateAsync({
         id: course.id,
@@ -93,12 +94,27 @@ export function useAdminCoursesManager() {
           ? `Đã tạm ẩn khóa học "${course.title}".`
           : `Đã công khai khóa học "${course.title}".`,
       );
+      return true;
     } catch (error) {
       if (!isHandledUnauthorizedError(error)) {
         toast.error(localizeApiError(error));
       }
-
+      return false;
     }
+  };
+
+  const handleToggleVisibility = async (course: Course) => {
+    if (course.status === 'PUBLISHED') {
+      setHideTargetId(course.id);
+      setHideTargetSnapshot(course);
+      return;
+    }
+    await applyCourseVisibility(course, 'PUBLISHED');
+  };
+
+  const handleCloseHide = () => {
+    setHideTargetId(null);
+    setHideTargetSnapshot(null);
   };
 
   const handleRequestDelete = (course: Course) => {
@@ -114,6 +130,18 @@ export function useAdminCoursesManager() {
   const deleteTarget = deleteTargetId
     ? (coursesQuery.data?.data.find((item) => item.id === deleteTargetId) ?? deleteTargetSnapshot)
     : null;
+
+  const hideTarget = hideTargetId
+    ? (coursesQuery.data?.data.find((item) => item.id === hideTargetId) ?? hideTargetSnapshot)
+    : null;
+
+  const handleConfirmHide = async () => {
+    if (!hideTarget) return;
+    const ok = await applyCourseVisibility(hideTarget, 'HIDDEN');
+    if (ok) {
+      handleCloseHide();
+    }
+  };
 
   return {
     searchInput,
@@ -139,6 +167,10 @@ export function useAdminCoursesManager() {
     deleteTarget,
     handleRequestDelete,
     handleCloseDelete,
+    hideTarget,
+    handleCloseHide,
+    handleConfirmHide,
+    isHiding: Boolean(hideTarget && updateMutation.isPending),
     togglingId: updateMutation.isPending ? updateMutation.variables.id : null,
     handleToggleVisibility,
   };

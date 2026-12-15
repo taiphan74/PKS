@@ -231,9 +231,12 @@ export default function CourseDetailPage() {
                       : 'Ghi danh khóa học'}
               </Button>
               {course.isEnrolled ? (
-                <p className="text-xs text-ink-muted">
+                <p className="text-xs leading-relaxed text-ink-muted">
                   Xem lịch sử ghi danh tại mục{' '}
-                  <Link to="/my-courses" className="font-medium text-brand-700 underline">
+                  <Link
+                    to="/my-courses"
+                    className="inline-block whitespace-nowrap font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                  >
                     Khóa học của tôi
                   </Link>
                   .
