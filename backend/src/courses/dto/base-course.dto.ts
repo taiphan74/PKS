@@ -5,6 +5,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateIf,
@@ -43,11 +44,13 @@ export abstract class BaseCourseDto {
 
   @Transform(({ value }) => toIntNumber(value))
   @IsInt()
+  @Max(2_147_483_647)
   @Min(0)
   tuitionFee?: number;
 
   @Transform(({ value }) => toIntNumber(value))
   @IsInt()
+  @Max(2_147_483_647)
   @Min(1)
   capacity?: number;
 

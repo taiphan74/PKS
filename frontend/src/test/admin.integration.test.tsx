@@ -162,6 +162,10 @@ describe('Admin Course Management & Enrollment Roster', () => {
     expect(
       await within(dialog).findByText(/Vui lòng nhập học phí là số nguyên không âm/i),
     ).toBeInTheDocument();
+    await user.type(tuitionInput, '2147483648');
+    await user.click(within(dialog).getByRole('button', { name: /Lưu khóa học/i }));
+    expect(await within(dialog).findByText(/Học phí tối đa là/i)).toBeInTheDocument();
+    await user.clear(tuitionInput);
     await user.type(tuitionInput, '2500000');
     const capacityInput = within(dialog).getByLabelText(/Sĩ số tối đa/i);
     await user.clear(capacityInput);

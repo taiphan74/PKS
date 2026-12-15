@@ -244,6 +244,16 @@ describe('Courses Public & Admin (e2e)', () => {
     expect(createRes.body.data.enrolledCount).toBe(0);
     expect(createRes.body.data.status).toBe(CourseStatus.HIDDEN);
 
+    for (const field of ['tuitionFee', 'capacity']) {
+      const invalid = await request(app.getHttpServer())
+        .patch(`/api/admin/courses/${courseId}`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ [field]: 2_147_483_648 })
+        .expect(400);
+      expect(invalid.body.error.code).toBe('VALIDATION_ERROR');
+      expect(invalid.body.error.details).toContainEqual(expect.objectContaining({ field }));
+    }
+
     // Student is also blocked from admin categories
     await request(app.getHttpServer())
       .get('/api/admin/courses/categories')
