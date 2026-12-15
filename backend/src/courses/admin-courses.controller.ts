@@ -32,6 +32,15 @@ export class AdminCoursesController {
     return this.coursesService.adminList(query);
   }
 
+  @Get('categories')
+  async listCategories() {
+    const data = await this.coursesService.listAllCategories();
+    return {
+      success: true,
+      data,
+    };
+  }
+
   @Get(':id')
   async getDetail(@Param('id', new ParseUuidParamPipe('id')) id: string) {
     const data = await this.coursesService.adminGetDetail(id);

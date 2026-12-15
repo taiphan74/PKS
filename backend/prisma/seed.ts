@@ -224,7 +224,6 @@ async function main() {
         shortDescription: course.shortDescription,
         description: course.description,
         tuitionFee: course.tuitionFee,
-        capacity: course.capacity,
         status: course.status,
       },
       create: {

@@ -244,6 +244,22 @@ describe('Courses Public & Admin (e2e)', () => {
     expect(createRes.body.data.enrolledCount).toBe(0);
     expect(createRes.body.data.status).toBe(CourseStatus.HIDDEN);
 
+    // Student is also blocked from admin categories
+    await request(app.getHttpServer())
+      .get('/api/admin/courses/categories')
+      .set('Authorization', `Bearer ${student.token}`)
+      .expect(403);
+
+    // Admin categories include categories from HIDDEN courses
+    const adminCatRes = await request(app.getHttpServer())
+      .get('/api/admin/courses/categories')
+      .set('Authorization', `Bearer ${admin.token}`)
+      .expect(200);
+    expect(adminCatRes.body).toEqual({
+      success: true,
+      data: ['Mini-ERP'],
+    });
+
     // Admin can view HIDDEN course via admin endpoints
     const adminList = await request(app.getHttpServer())
       .get('/api/admin/courses?status=HIDDEN')
