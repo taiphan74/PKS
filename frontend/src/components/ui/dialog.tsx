@@ -32,7 +32,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none',
+        'fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-panel bg-surface p-6 shadow-xl focus:outline-none',
         className,
       )}
       {...props}
@@ -40,7 +40,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Đóng hộp thoại"
-        className="absolute right-4 top-4 rounded-lg p-1.5 text-ink-subtle transition-colors hover:bg-surface-subtle hover:text-ink"
+        className="absolute right-2 top-2 grid size-11 place-items-center rounded-control text-ink-subtle transition-colors hover:bg-surface-subtle hover:text-ink"
       >
         <X className="size-4" />
       </DialogPrimitive.Close>

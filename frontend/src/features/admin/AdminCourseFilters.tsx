@@ -33,7 +33,7 @@ export function AdminCourseFilters({
   categories: string[];
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-surface p-5">
+    <div className="space-y-4 rounded-panel bg-surface shadow-panel p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
           <Search
@@ -82,7 +82,7 @@ export function AdminCourseFilters({
                   onCategoryChange(val === ALL_CATEGORIES_VALUE ? '' : val)
                 }
               >
-                <SelectTrigger aria-label="Lọc theo danh mục" className="h-9 bg-canvas text-xs">
+                <SelectTrigger aria-label="Lọc theo danh mục" className="h-11 bg-surface text-sm">
                   <SelectValue placeholder="Tất cả danh mục" />
                 </SelectTrigger>
                 <SelectContent>

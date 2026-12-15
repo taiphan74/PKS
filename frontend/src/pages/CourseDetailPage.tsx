@@ -99,7 +99,7 @@ export default function CourseDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <article className="space-y-6 rounded-2xl border border-border bg-surface p-6 lg:col-span-2">
+        <article className="space-y-6 min-w-0 rounded-panel bg-surface p-5 shadow-panel sm:p-6 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <Badge variant="brand">{course.category}</Badge>
             <CourseAvailabilityBadge isFull={course.isFull} />
@@ -120,9 +120,9 @@ export default function CourseDetailPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-canvas p-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 rounded-2xl bg-brand-50 p-4 sm:grid-cols-2">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-brand-700">
+              <div className="flex size-10 items-center justify-center shrink-0 rounded-control bg-surface text-brand-700">
                 <UserRound className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -132,7 +132,7 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-surface text-brand-700">
+              <div className="flex size-10 items-center justify-center shrink-0 rounded-control bg-surface text-brand-700">
                 <CalendarDays className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -149,13 +149,13 @@ export default function CourseDetailPage() {
             <h2 id="syllabus-heading" className="text-lg font-semibold text-ink">
               Nội dung &amp; mô tả chi tiết khóa học
             </h2>
-            <p className="whitespace-pre-line text-sm leading-7 text-ink-muted">
+            <p className="whitespace-pre-line [overflow-wrap:anywhere] text-base leading-7 text-ink-muted">
               {course.description}
             </p>
           </section>
         </article>
 
-        <aside className="h-fit space-y-5 rounded-2xl border border-border bg-surface p-6">
+        <aside className="h-fit space-y-5 min-w-0 rounded-panel bg-surface p-5 shadow-panel sm:p-6">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
               Học phí trọn khóa
@@ -188,7 +188,7 @@ export default function CourseDetailPage() {
               <Button
                 type="button"
                 size="lg"
-                className="w-full"
+                className="h-auto min-h-12 w-full whitespace-normal"
                 onClick={handleGuestEnrollRedirect}
               >
                 Đăng nhập để ghi danh
@@ -202,7 +202,7 @@ export default function CourseDetailPage() {
               <p className="text-xs leading-relaxed text-brand-900">
                 Bạn đang xem ở chế độ <strong>Quản trị viên</strong> (chỉ xem). Quản trị viên không sử dụng chức năng ghi danh học viên.
               </p>
-              <Button asChild variant="outline" className="w-full">
+              <Button asChild variant="outline" className="h-auto min-h-12 w-full whitespace-normal">
                 <Link to="/admin">
                   <LayoutDashboard className="size-4" />
                   Mở trang quản trị khóa học
@@ -214,7 +214,7 @@ export default function CourseDetailPage() {
               <Button
                 type="button"
                 size="lg"
-                className="w-full"
+                className="h-auto min-h-12 w-full whitespace-normal"
                 disabled={isEnrollDisabled}
                 onClick={() => {
                   void handleEnroll();

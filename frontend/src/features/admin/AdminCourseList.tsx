@@ -44,7 +44,7 @@ export function AdminCourseList({
     return (
       <div aria-label="Đang tải danh sách khóa học quản trị" className="space-y-3">
         {Array.from({ length: 5 }).map((_, idx) => (
-          <div key={idx} className="space-y-3 rounded-2xl border border-border bg-surface p-5">
+          <div key={idx} className="space-y-3 rounded-panel bg-surface shadow-panel p-5">
             <Skeleton className="h-5 w-1/2" />
             <Skeleton className="h-4 w-1/3" />
           </div>
@@ -90,7 +90,7 @@ export function AdminCourseList({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="overflow-hidden rounded-panel bg-surface shadow-panel">
       <div className="hidden border-b border-border bg-canvas px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle lg:grid lg:grid-cols-12 lg:gap-4">
         <div className="col-span-4">Khóa học &amp; giảng viên</div>
         <div className="col-span-2">Danh mục</div>

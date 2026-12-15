@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { CampusScene } from '@/components/ui/CampusScene';
 import { Button } from '@/components/ui/button';
 import { EnrollmentStatusBadge } from '@/components/ui/course-badges';
 import { PaginationControls } from '@/components/ui/pagination-controls';
@@ -24,13 +25,16 @@ export default function MyCoursesPage() {
 
   return (
     <section aria-labelledby="my-courses-heading" className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <h1 id="my-courses-heading" className="text-2xl font-bold tracking-tight text-ink">
-          Khóa học của tôi
-        </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-          Danh sách các khóa học bạn đã ghi danh thành công, kèm ngày ghi danh theo múi giờ Việt Nam và trạng thái xác nhận.
-        </p>
+      <div className="flex items-center justify-between gap-6 rounded-panel bg-brand-100 p-6 sm:px-8">
+        <div className="max-w-2xl">
+          <h1 id="my-courses-heading" className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Khóa học của tôi
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+            Danh sách các khóa học bạn đã ghi danh thành công, kèm ngày ghi danh theo múi giờ Việt Nam và trạng thái xác nhận.
+          </p>
+        </div>
+        <div className="hidden w-44 shrink-0 md:block"><CampusScene /></div>
       </div>
 
       {myEnrollmentsQuery.isLoading ? (
@@ -38,7 +42,7 @@ export default function MyCoursesPage() {
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-border bg-surface p-5"
+              className="space-y-3 rounded-panel bg-surface shadow-panel p-5"
             >
               <Skeleton className="h-5 w-32 rounded-full" />
               <Skeleton className="h-6 w-2/3" />
@@ -74,7 +78,7 @@ export default function MyCoursesPage() {
               return (
                 <article
                   key={enrollment.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-4 rounded-panel bg-surface shadow-panel p-5 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +92,7 @@ export default function MyCoursesPage() {
                       ) : null}
                     </div>
 
-                    <h2 className="text-base font-semibold text-ink sm:text-lg">
+                    <h2 className="text-lg font-bold text-ink sm:text-xl">
                       {isHidden ? (
                         <span>{enrollment.course.title}</span>
                       ) : (
@@ -101,7 +105,7 @@ export default function MyCoursesPage() {
                       )}
                     </h2>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-muted">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
                       <span className="inline-flex items-center gap-1.5">
                         <UserRound className="size-3.5 text-ink-subtle" aria-hidden="true" />
                         {enrollment.course.instructorName}

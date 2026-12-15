@@ -15,9 +15,9 @@ export default function AdminCoursesPage() {
 
   return (
     <section aria-labelledby="admin-courses-heading" className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-panel bg-brand-100 p-5 sm:flex-row sm:items-center sm:p-6">
         <div>
-          <h1 id="admin-courses-heading" className="text-2xl font-bold tracking-tight text-ink">
+          <h1 id="admin-courses-heading" className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
             Quản trị danh mục khóa học
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
