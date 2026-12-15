@@ -30,11 +30,15 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api');
 
   const configService = app.get(ConfigService, { strict: false });
-  const corsOrigin =
+  const rawCorsOrigin =
     configService?.get<string>('CORS_ORIGIN') ?? process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  const configuredOrigins = rawCorsOrigin
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
   app.enableCors({
-    origin: corsOrigin,
+    origin: [...configuredOrigins, /^https:\/\/pks-frontend(-[a-z0-9-]+)?\.vercel\.app$/],
     credentials: true,
   });
 
