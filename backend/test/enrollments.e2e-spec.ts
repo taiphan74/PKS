@@ -252,6 +252,48 @@ describe('Enrollments & Concurrency (e2e)', () => {
     });
   });
 
+  it('keeps capacity and enrollment rows consistent during a concurrent capacity reduction', async () => {
+    const actor = (name: string, role: UserRole) =>
+      createAuthenticatedActor(app, prisma, { email: `${name}@example.com`, fullName: name, role });
+    const admin = await actor('admin', UserRole.ADMIN);
+    const first = await actor('first', UserRole.STUDENT);
+    const second = await actor('second', UserRole.STUDENT);
+    const { id } = await prisma.course.create({
+      data: {
+        title: 'Capacity race', category: 'IT', instructorName: 'Instructor',
+        shortDescription: 'Concurrent requests', description: 'Capacity test',
+        tuitionFee: 0, capacity: 2, status: CourseStatus.PUBLISHED,
+      },
+    });
+    const enroll = (token: string) => request(app.getHttpServer())
+      .post('/api/enrollments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ courseId: id });
+    await enroll(first.token).expect(201);
+
+    const [update, enrollment] = await Promise.all([
+      request(app.getHttpServer())
+        .patch(`/api/admin/courses/${id}`)
+        .set('Authorization', `Bearer ${admin.token}`)
+        .send({ capacity: 1 }),
+      enroll(second.token),
+    ]);
+
+    if (update.status === 200) {
+      expect(enrollment.status).toBe(409);
+      expect(enrollment.body.error.code).toBe('COURSE_FULL');
+    } else {
+      expect(update.status).toBe(400);
+      expect(update.body.error.code).toBe('CAPACITY_BELOW_ENROLLED');
+      expect(enrollment.status).toBe(201);
+    }
+
+    const count = await prisma.enrollment.count({ where: { courseId: id } });
+    expect(count).toBe(update.status === 200 ? 1 : 2);
+    const course = await prisma.course.findUniqueOrThrow({ where: { id } });
+    expect(course).toMatchObject({ capacity: count, enrolledCount: count });
+  });
+
   it('serializes concurrent last-seat enrollments so exactly one succeeds (201), one gets 409 COURSE_FULL, and enrollment rows match enrolledCount', async () => {
     const admin = await createAuthenticatedActor(app, prisma, {
       email: 'admin@pkstech.com.vn',
