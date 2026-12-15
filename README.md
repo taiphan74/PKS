@@ -1,10 +1,8 @@
 # PKS Course & Enrollment Portal
 
-**Trạng thái — In Development**
-
 Ứng dụng tra cứu, quản lý và ghi danh khóa học công nghệ cho học viên và quản trị viên PKS.
 
-## 1. Công nghệ dự kiến
+## 1. Công nghệ
 
 | Thành phần | Công nghệ |
 |---|---|
@@ -13,9 +11,9 @@
 | Backend | NestJS, TypeScript, REST API |
 | Cơ sở dữ liệu | PostgreSQL, Prisma ORM |
 | Xác thực và phân quyền | JWT, bcrypt, RBAC |
-| Kiểm thử | Jest, Supertest, Postman |
+| Kiểm thử | Vitest, Testing Library, Jest, Supertest |
 
-## 2. Chức năng dự kiến
+## 2. Chức năng
 
 **Student** — Đăng ký, đăng nhập, đăng xuất, tìm kiếm và lọc khóa học, xem chi tiết, ghi danh và xem các khóa học của mình.
 
@@ -27,7 +25,7 @@ Dự án dùng npm Workspaces. Thư mục `frontend/` dành cho ứng dụng Rea
 
 ## 4. Cài đặt và cấu hình
 
-Môi trường dự kiến gồm Node.js 24.x, npm 11.x, Docker (Docker Compose) hoặc PostgreSQL 15+.
+Môi trường gồm Node.js 24.x, npm 11.x, Docker (Docker Compose) hoặc PostgreSQL 15+.
 
 1. Khởi chạy PostgreSQL cục bộ bằng Docker Compose (tạo sẵn 2 database `pks_portal` và `pks_portal_test` với múi giờ `Asia/Ho_Chi_Minh`):
 
@@ -40,9 +38,36 @@ Môi trường dự kiến gồm Node.js 24.x, npm 11.x, Docker (Docker Compose)
 
 3. Kiểm tra lại cấu hình trong `backend/.env` (`DATABASE_URL`, `DATABASE_URL_TEST`, `CORS_ORIGIN` mặc định `http://localhost:5173`) và thay `JWT_SECRET` bằng chuỗi ngẫu nhiên riêng. Trong `frontend/.env`, đặt `VITE_API_URL` trỏ đến API, mặc định là `http://localhost:5000/api`.
 
-Hai workspace đang trong giai đoạn khởi tạo. Hướng dẫn cài đặt, migration, seed và chạy ứng dụng sẽ được bổ sung sau khi kiểm tra thực tế.
+4. Từ thư mục gốc, cài thư viện, tạo Prisma Client, áp dụng migration và nạp dữ liệu demo vào database phát triển.
+
+       npm ci
+       npm --workspace=backend run db:generate
+       npm exec --workspace=backend -- prisma migrate deploy
+       npm --workspace=backend run db:seed
+
+5. Mở hai terminal tại thư mục gốc. Chạy `npm run dev:be` ở terminal thứ nhất và `npm run dev:fe` ở terminal thứ hai. Kiểm tra [API health](http://localhost:5000/api/health), sau đó mở [PKS Portal](http://localhost:5173).
 
 ## 5. Thiết kế và kiểm thử
+
+Chạy các lệnh sau từ thư mục gốc để kiểm tra frontend, chạy unit test backend và build cả hai workspace.
+
+    npm --workspace=frontend run lint
+    npm --workspace=frontend run typecheck
+    npm --workspace=frontend test
+    npm --workspace=backend run typecheck
+    npm --workspace=backend test -- --runInBand
+    npm run build
+
+**E2E xóa dữ liệu người dùng, khóa học và ghi danh trong database kiểm thử.** Chỉ dùng database riêng có thể tạo lại. Kiểm tra `DATABASE_URL_TEST` trong `backend/.env` trước khi chạy. Lệnh Bash sau áp dụng migration và chạy Supertest trên cùng database kiểm thử.
+
+    (
+      set -e
+      export DATABASE_URL_TEST="$(node --env-file=backend/.env -p "process.env.DATABASE_URL_TEST || ''")"
+      node -e 'if (new URL(process.env.DATABASE_URL_TEST).pathname !== "/pks_portal_test") process.exit(1)'
+      export DATABASE_URL="$DATABASE_URL_TEST"
+      npm exec --workspace=backend -- prisma migrate deploy
+      npm --workspace=backend run test:e2e
+    )
 
 - **Thiết kế CSDL & ERD:** Xem đặc tả chi tiết (Mermaid, Data Dictionary, ràng buộc PostgreSQL, chống Race Condition và Index) tại [docs/erd.md](./docs/erd.md) hoặc bản đồ họa trực tiếp [docs/erd.svg](./docs/erd.svg).
 - **Kiểm thử API:** Postman Collection và ảnh kết quả kiểm thử đang được theo dõi trong [danh sách cần hoàn thành](./docs/README.md).
@@ -51,7 +76,11 @@ Hai workspace đang trong giai đoạn khởi tạo. Hướng dẫn cài đặt,
 
 ## 6. Tài khoản demo
 
-| Vai trò | Email | Mật khẩu |
+Sau khi seed trên database mới, mở [Đăng nhập](http://localhost:5173/login), chọn nút điền sẵn rồi bấm **Đăng nhập**. Chỉ dùng các tài khoản này cho môi trường demo cục bộ.
+
+| Vai trò | Email | Nút điền sẵn email và mật khẩu |
 |---|---|---|
-| Admin/Staff | Chờ seed | Chờ seed |
-| Student | Chờ seed | Chờ seed |
+| Admin/Staff | `admin@pkstech.com.vn` | Admin Demo |
+| Student | `student@pkstech.com.vn` | Student Demo |
+
+Tài khoản Student có sẵn hai lượt ghi danh. Mở **Khóa học của tôi** để xem ngày ghi danh và trạng thái. Với Admin, mở **Quản trị khóa học** để chỉnh sửa sĩ số và xem danh sách học viên.
