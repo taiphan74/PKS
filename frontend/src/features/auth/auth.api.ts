@@ -17,7 +17,6 @@ export async function loginRequest(input: LoginInput): Promise<AuthPayload> {
     method: 'POST',
     body: input,
     auth: false,
-    skipUnauthorizedRedirect: true,
   });
   return res.data;
 }
@@ -27,14 +26,14 @@ export async function registerRequest(input: RegisterInput): Promise<AuthPayload
     method: 'POST',
     body: input,
     auth: false,
-    skipUnauthorizedRedirect: true,
   });
   return res.data;
 }
 
-export async function fetchMeRequest(): Promise<User> {
+export async function fetchMeRequest(signal?: AbortSignal): Promise<User> {
   const res = await apiRequest<SuccessEnvelope<User>>('/auth/me', {
     method: 'GET',
+    signal,
   });
   return res.data;
 }

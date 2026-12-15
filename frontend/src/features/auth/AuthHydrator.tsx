@@ -21,18 +21,22 @@ export function AuthHydrator({ children }: { children: ReactNode }) {
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
     setHydrating(true);
 
-    fetchMeRequest()
+    fetchMeRequest(controller.signal)
       .then((profile) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted && useAuthStore.getState().token === token) {
           setUser(profile);
           setHydrating(false);
         }
       })
       .catch((error) => {
-        if (cancelled) {
+        if (
+          controller.signal.aborted ||
+          useAuthStore.getState().token !== token ||
+          (error instanceof DOMException && error.name === 'AbortError')
+        ) {
           return;
         }
         if (error instanceof ApiClientError && (error.status === 401 || error.status === 404)) {
@@ -43,7 +47,7 @@ export function AuthHydrator({ children }: { children: ReactNode }) {
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [token, user, setUser, setHydrating, clearSession]);
 

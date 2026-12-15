@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,12 +11,19 @@ import { registerRequest } from '@/features/auth/auth.api';
 import { registerSchema, type RegisterFormValues } from '@/features/auth/auth.schemas';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { ApiClientError, applyValidationErrors, localizeApiError } from '@/lib/errors';
+import { sanitizeReturnTo } from '@/lib/navigation';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const user = useAuthStore((state) => state.user);
   const isHydrating = useAuthStore((state) => state.isHydrating);
   const setSession = useAuthStore((state) => state.setSession);
+
+  const rawReturnTo = searchParams.get('returnTo');
+  const loginHref = rawReturnTo
+    ? `/login?returnTo=${encodeURIComponent(rawReturnTo)}`
+    : '/login';
 
   const {
     register,
@@ -37,7 +44,9 @@ export default function RegisterPage() {
   }
 
   if (user) {
-    return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/'} replace />;
+    const defaultTarget = user.role === 'ADMIN' ? '/admin' : '/';
+    const destination = rawReturnTo ? sanitizeReturnTo(rawReturnTo, defaultTarget) : defaultTarget;
+    return <Navigate to={destination} replace />;
   }
 
   const onSubmit = async (values: RegisterFormValues) => {
@@ -49,7 +58,12 @@ export default function RegisterPage() {
       });
       setSession(payload.accessToken, payload.user);
       toast.success('Đăng ký tài khoản học viên thành công!');
-      navigate('/', { replace: true });
+
+      const defaultTarget = payload.user.role === 'ADMIN' ? '/admin' : '/';
+      const destination = rawReturnTo
+        ? sanitizeReturnTo(rawReturnTo, defaultTarget)
+        : defaultTarget;
+      navigate(destination, { replace: true });
     } catch (error) {
       const localized = localizeApiError(error);
       if (error instanceof ApiClientError && error.code === 'EMAIL_ALREADY_EXISTS') {
@@ -72,7 +86,7 @@ export default function RegisterPage() {
               Đăng ký tài khoản học viên
             </h1>
             <p className="text-xs text-ink-muted">
-              Tạo tài khoản để ghi danh và theo dõi lộ trình học tập tại PKS
+              Tạo tài khoản để ghi danh và theo dõi khóa học tại PKS
             </p>
           </div>
         </div>
@@ -142,7 +156,7 @@ export default function RegisterPage() {
 
         <p className="mt-5 border-t border-border pt-4 text-center text-sm text-ink-muted">
           Đã có tài khoản?{' '}
-          <Link to="/login" className="font-semibold text-brand-700 hover:underline">
+          <Link to={loginHref} className="font-semibold text-brand-700 hover:underline">
             Đăng nhập ngay
           </Link>
         </p>

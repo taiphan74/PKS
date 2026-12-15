@@ -12,7 +12,6 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   query?: Record<string, string | number | undefined | null>;
   auth?: boolean;
-  skipUnauthorizedRedirect?: boolean;
 }
 
 function buildUrl(
@@ -37,14 +36,7 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const {
-    body,
-    query,
-    auth = true,
-    skipUnauthorizedRedirect = false,
-    headers: customHeaders,
-    ...rest
-  } = options;
+  const { body, query, auth = true, headers: customHeaders, ...rest } = options;
 
   const token = auth ? useAuthStore.getState().token : null;
   const headers = new Headers(customHeaders);
@@ -63,7 +55,13 @@ export async function apiRequest<T>(
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (error) {
+    if (
+      rest.signal?.aborted ||
+      (error instanceof DOMException && error.name === 'AbortError')
+    ) {
+      throw error;
+    }
     throw new ApiClientError(
       0,
       'NETWORK_ERROR',
@@ -82,22 +80,26 @@ export async function apiRequest<T>(
     }
   }
 
+  rest.signal?.throwIfAborted();
+
   if (!response.ok) {
     const errEnvelope =
       parsed && typeof parsed === 'object' && 'error' in parsed
         ? (parsed as ErrorEnvelope).error
         : null;
 
-    const code = errEnvelope?.code ?? (response.status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR');
+    const code =
+      errEnvelope?.code ?? (response.status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR');
     const message = errEnvelope?.message ?? response.statusText ?? 'Đã xảy ra lỗi';
     const details = errEnvelope?.details ?? null;
+    const handledUnauthorized = response.status === 401 && Boolean(token);
 
-    if (response.status === 401 && token && !skipUnauthorizedRedirect) {
+    if (handledUnauthorized && useAuthStore.getState().token === token) {
       useAuthStore.getState().clearSession();
       toast.error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
     }
 
-    throw new ApiClientError(response.status, code, message, details);
+    throw new ApiClientError(response.status, code, message, details, handledUnauthorized);
   }
 
   return parsed as T;

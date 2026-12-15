@@ -11,7 +11,7 @@ import { loginRequest } from '@/features/auth/auth.api';
 import { loginSchema, type LoginFormValues } from '@/features/auth/auth.schemas';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { applyValidationErrors, localizeApiError } from '@/lib/errors';
-import { sanitizeReturnTo } from '@/lib/format';
+import { sanitizeReturnTo } from '@/lib/navigation';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -21,6 +21,9 @@ export default function LoginPage() {
   const setSession = useAuthStore((state) => state.setSession);
 
   const rawReturnTo = searchParams.get('returnTo');
+  const registerHref = rawReturnTo
+    ? `/register?returnTo=${encodeURIComponent(rawReturnTo)}`
+    : '/register';
 
   const {
     register,
@@ -163,7 +166,7 @@ export default function LoginPage() {
 
         <p className="mt-5 border-t border-border pt-4 text-center text-sm text-ink-muted">
           Chưa có tài khoản học viên?{' '}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
+          <Link to={registerHref} className="font-semibold text-brand-700 hover:underline">
             Đăng ký tài khoản mới
           </Link>
         </p>

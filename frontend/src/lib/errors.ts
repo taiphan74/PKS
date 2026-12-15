@@ -5,18 +5,21 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: ApiErrorBody['details'];
+  readonly handledUnauthorized: boolean;
 
   constructor(
     status: number,
     code: string,
     message: string,
     details: ApiErrorBody['details'] = null,
+    handledUnauthorized = false,
   ) {
     super(message);
     this.name = 'ApiClientError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.handledUnauthorized = handledUnauthorized;
   }
 }
 
@@ -39,6 +42,10 @@ const VIETNAMESE_ERROR_MESSAGES: Record<string, string> = {
   NETWORK_ERROR: 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
 };
 
+export function isHandledUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiClientError && error.handledUnauthorized;
+}
+
 export function localizeApiError(error: unknown): string {
   if (error instanceof ApiClientError) {
     if (error.code === 'CAPACITY_BELOW_ENROLLED' && error.details && !Array.isArray(error.details)) {
@@ -47,7 +54,11 @@ export function localizeApiError(error: unknown): string {
         return `Sĩ số tối đa không được thấp hơn số học viên đã ghi danh hiện tại (${enrolledCount} học viên).`;
       }
     }
-    return VIETNAMESE_ERROR_MESSAGES[error.code] ?? error.message ?? VIETNAMESE_ERROR_MESSAGES.INTERNAL_SERVER_ERROR;
+    return (
+      VIETNAMESE_ERROR_MESSAGES[error.code] ??
+      error.message ??
+      VIETNAMESE_ERROR_MESSAGES.INTERNAL_SERVER_ERROR
+    );
   }
   if (error instanceof Error && error.message) {
     return error.message;

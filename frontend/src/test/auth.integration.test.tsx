@@ -2,35 +2,12 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
+import { apiRequest } from '@/lib/api';
 import { useAuthStore } from '@/features/auth/auth.store';
-import type { User } from '@/lib/types';
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-const studentUser: User = {
-  id: '01950000-0000-7000-8000-000000000002',
-  fullName: 'Nguyễn Văn An',
-  email: 'student@pkstech.com.vn',
-  role: 'STUDENT',
-  createdAt: '2026-12-14',
-};
-
-const adminUser: User = {
-  id: '01950000-0000-7000-8000-000000000001',
-  fullName: 'Quản trị viên PKS',
-  email: 'admin@pkstech.com.vn',
-  role: 'ADMIN',
-  createdAt: '2026-12-14',
-};
+import { adminUser, jsonResponse, resetAuthState, studentUser } from './test-utils';
 
 beforeEach(() => {
-  localStorage.clear();
-  useAuthStore.setState({ token: null, user: null, isHydrating: false });
+  resetAuthState();
 });
 
 describe('Authentication, Demo Quick-Fill & Role Guards', () => {
@@ -90,7 +67,7 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
     expect(screen.getByText('Quản trị viên PKS')).toBeInTheDocument();
   });
 
-  it('registers a new Student and binds server EMAIL_ALREADY_EXISTS cleanly', async () => {
+  it('registers a new Student, preserves returnTo across login/register, and binds server EMAIL_ALREADY_EXISTS', async () => {
     const user = userEvent.setup();
     let attempt = 0;
 
@@ -126,16 +103,13 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
           201,
         );
       }
-      if (url.includes('/api/courses/categories')) {
-        return jsonResponse({ success: true, data: [] });
-      }
-      if (url.includes('/api/courses')) {
+      if (url.includes('/api/enrollments/my')) {
         return jsonResponse({
           success: true,
           data: [],
           meta: {
             page: 1,
-            limit: 6,
+            limit: 10,
             totalItems: 0,
             totalPages: 0,
             hasNextPage: false,
@@ -146,8 +120,14 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
       return jsonResponse({ success: true, data: [] });
     });
 
-    window.history.pushState({}, '', '/register');
+    window.history.pushState({}, '', '/login?returnTo=%2Fmy-courses');
     render(<App />);
+
+    await user.click(await screen.findByRole('link', { name: /Đăng ký tài khoản mới/i }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/register');
+      expect(window.location.search).toContain('returnTo=%2Fmy-courses');
+    });
 
     await user.type(await screen.findByLabelText(/Họ và tên/i), 'Lê Minh Thư');
     await user.type(screen.getByLabelText(/Email/i), 'student@pkstech.com.vn');
@@ -165,9 +145,27 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
     await user.click(screen.getByRole('button', { name: /Tạo tài khoản/i }));
 
     await waitFor(() => {
-      expect(window.location.pathname).toBe('/');
+      expect(window.location.pathname).toBe('/my-courses');
     });
     expect(screen.getByText('Lê Minh Thư')).toBeInTheDocument();
+  });
+
+  it('redirects unauthenticated /my-courses and /admin to /login with returnTo', async () => {
+    window.history.pushState({}, '', '/my-courses');
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: /Đăng nhập hệ thống/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
+    expect(window.location.search).toBe('?returnTo=%2Fmy-courses');
+
+    cleanup();
+
+    window.history.pushState({}, '', '/admin');
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: /Đăng nhập hệ thống/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
+    expect(window.location.search).toBe('?returnTo=%2Fadmin');
   });
 
   it('restores Student session on reload, blocks Student from /admin with 403 without logout, and clears expired 401 session', async () => {
@@ -196,11 +194,9 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
     window.history.pushState({}, '', '/admin');
     render(<App />);
 
-    // Student visiting /admin sees 403 access denied without logging out
     expect(await screen.findByText(/Không có quyền truy cập/i)).toBeInTheDocument();
     expect(screen.getByText('Nguyễn Văn An')).toBeInTheDocument();
 
-    // Logout clears session cleanly
     await user.click(screen.getByRole('button', { name: /Đăng xuất/i }));
     await waitFor(() => {
       expect(localStorage.getItem('pks_portal_access_token')).toBeNull();
@@ -208,7 +204,6 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
 
     cleanup();
 
-    // Simulate reload with an expired token -> redirects to /login and shows Toast
     meValid = false;
     localStorage.setItem('pks_portal_access_token', 'expired-token');
     useAuthStore.setState({ token: 'expired-token', user: null, isHydrating: true });
@@ -217,6 +212,20 @@ describe('Authentication, Demo Quick-Fill & Role Guards', () => {
 
     expect(await screen.findByRole('heading', { name: /Đăng nhập hệ thống/i })).toBeInTheDocument();
     const toasts = await screen.findAllByText(/Phiên đăng nhập đã hết hạn/i);
-    expect(toasts.length).toBeGreaterThanOrEqual(1);
+    expect(toasts).toHaveLength(1);
+  });
+
+  it('ignores a late 401 from the previous session', async () => {
+    useAuthStore.getState().setSession('old-token', studentUser);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      jsonResponse({ success: false, error: { code: 'UNAUTHORIZED' } }, 401),
+    );
+    const pending = apiRequest('/enrollments/my');
+    useAuthStore.getState().setSession('new-token', adminUser);
+
+    await expect(pending).rejects.toMatchObject({ status: 401 });
+    expect(useAuthStore.getState().token).toBe('new-token');
+    expect(useAuthStore.getState().user).toEqual(adminUser);
+    expect(localStorage.getItem('pks_portal_access_token')).toBe('new-token');
   });
 });

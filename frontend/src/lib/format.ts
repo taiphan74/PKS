@@ -6,17 +6,3 @@ export function formatTuitionFee(amount: number): string {
   }
   return `${vndFormatter.format(amount)} ₫`;
 }
-
-export function sanitizeReturnTo(raw: string | null | undefined, fallback = '/'): string {
-  if (!raw) {
-    return fallback;
-  }
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
-    return fallback;
-  }
-  if (trimmed.startsWith('/login') || trimmed.startsWith('/register')) {
-    return fallback;
-  }
-  return trimmed;
-}
