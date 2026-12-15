@@ -3,6 +3,7 @@ import { GraduationCap, KeyRound, ShieldCheck, UserCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { CampusScene } from '@/components/ui/CampusScene';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -75,26 +76,29 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="mx-auto max-w-md py-4">
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+    <section className="mx-auto grid max-w-lg overflow-hidden rounded-panel bg-surface shadow-panel lg:my-8 lg:max-w-5xl lg:grid-cols-2">
+      <div className="hidden items-center bg-brand-100 px-5 lg:flex">
+        <CampusScene />
+      </div>
+      <div className="min-w-0 p-5 sm:p-9 lg:p-10">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-brand-100 text-brand-700">
             <GraduationCap className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-ink">Đăng nhập hệ thống</h1>
-            <p className="text-xs text-ink-muted">
+            <h1 className="text-xl font-bold sm:text-2xl tracking-tight text-ink">Đăng nhập hệ thống</h1>
+            <p className="mt-1 text-sm text-ink-muted">
               Truy cập cổng ghi danh và quản lý khóa học PKS
             </p>
           </div>
         </div>
 
-        <div className="mt-5 rounded-xl border border-brand-200 bg-brand-50/70 p-3.5">
+        <div className="mt-5 rounded-2xl bg-brand-50 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-900">
             <KeyRound className="size-3.5" aria-hidden="true" />
             Điền nhanh tài khoản dùng thử (không tự gửi biểu mẫu)
           </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Button
               type="button"
               variant="outline"

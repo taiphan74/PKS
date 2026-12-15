@@ -41,7 +41,7 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150',
+      'inline-flex items-center gap-2 min-h-11 rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150',
       isActive
         ? 'bg-brand-50 text-brand-700'
         : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
@@ -56,27 +56,27 @@ export function Navbar() {
     ));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2.5 text-ink">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+            <span className="flex size-11 items-center justify-center rounded-control bg-brand-600 shadow-action text-white">
               <GraduationCap className="size-5" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-sm font-bold tracking-tight text-ink">PKS Portal</span>
-              <span className="text-[11px] font-medium text-ink-subtle">
+              <span className="text-base font-bold tracking-tight text-ink">PKS Portal</span>
+              <span className="text-xs font-medium text-ink-subtle">
                 Đào tạo &amp; Ghi danh
               </span>
             </span>
           </Link>
 
-          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
             {renderNavLinks()}
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {user ? (
             <>
               <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas px-3 py-1.5">
@@ -104,7 +104,7 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button

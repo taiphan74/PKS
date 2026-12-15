@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState, LoadingSpinner } from '@/components/ui/state-views';
-import { CampusScene } from '@/features/courses/CampusScene';
+import { CampusScene } from '@/components/ui/CampusScene';
 import { CourseCard } from '@/features/courses/CourseCard';
 import {
   usePublishedCategories,
